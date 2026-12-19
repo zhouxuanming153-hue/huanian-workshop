@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#070606">
+  <title>画年 HUA-NIAN · 中国年画 AI 创作工坊</title>
+  <meta name="description" content="画年——让年画重回生活。中国年画 AI 创作工坊交互原型，提供对话创作、专业节点画布与双生画布。">
+  <link rel="icon" href="assets/huanian.svg">
+  <script>
+    /* 首帧前先应用已保存的外观，避免主题闪烁（其余偏好由 app.js 接管） */
+    try {
+      var hp = JSON.parse(localStorage.getItem('huanian.prefs') || '{}');
+      if (hp.style === 'daylight' || hp.style === 'vermilion' || hp.style === 'jade') document.documentElement.dataset.style = hp.style;
+      if (hp.motion === 'reduced') document.documentElement.dataset.motion = 'reduced';
+    } catch (e) { /* noop */ }
+  </script>
+  <link rel="stylesheet" href="styles.css?v=20261219-3">
+  <link rel="stylesheet" href="workshop.css?v=20261219-2">
+  <script defer src="festival-motion.js?v=20261219-3"></script>
+  <script defer src="workshop.js?v=20261219-3"></script>
+  <script defer src="app.js?v=20261219-2"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <filter id="rice-ink" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values="0 0 0 0 1
+                                          0 0 0 0 .975
+                                          0 0 0 0 .894
+                                          1 0 0 0 0" />
+    </filter>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+    <symbol id="i-brush" viewBox="0 0 24 24"><path d="M9.6 13.7C12 10 19.8 1 21.5 2.5c1.5 1.4-6.7 10.7-10.3 13m-1.6-1.8c-2.9-.9-4.1.9-4.8 3.5-.3 1.3-1.8 2.5-3.3 2.6 4.5 2 10.3.8 9.7-4.3L9.6 13.7Z"/><path d="m12.5 10 2.4 2.4"/></symbol>
+    <symbol id="i-love" viewBox="0 0 24 24"><path d="M12 20.5 4.5 13C-1 7.5 6.7 0 12 6.1 17.3 0 25 7.5 19.5 13Z"/></symbol>
+    <symbol id="i-diagonal" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+    <symbol id="i-flower" viewBox="0 0 32 32">
+      <g fill="currentColor" stroke="none">
+        <path id="petal" d="M16 12.8Q8.5 5.7 14 1.6L16 3l2-1.4q5.5 4.1-2 11.2"/>
+        <use href="#petal" transform="rotate(45 16 16)"/><use href="#petal" transform="rotate(90 16 16)"/>
+        <use href="#petal" transform="rotate(135 16 16)"/><use href="#petal" transform="rotate(180 16 16)"/>
+        <use href="#petal" transform="rotate(225 16 16)"/><use href="#petal" transform="rotate(270 16 16)"/>
+        <use href="#petal" transform="rotate(315 16 16)"/><circle cx="16" cy="16" r="2.3"/>
+      </g>
+    </symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H5m6 6-6-6 6-6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 1-8 8 9 9 0 0 1-3-.5L4 20l1.5-4A8 8 0 1 1 20 11Z"/><path d="M8 11h8m-8 4h5"/></symbol>
+    <symbol id="i-nodes" viewBox="0 0 24 24"><rect x="2.5" y="3" width="6" height="6" rx="1.4"/><rect x="15.5" y="15" width="6" height="6" rx="1.4"/><rect x="15.5" y="3" width="6" height="6" rx="1.4"/><path d="M8.5 6h7M5.5 9v6a3 3 0 0 0 3 3h7"/></symbol>
+    <symbol id="i-split" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M11 4v16"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m3 17 5-5 4 4 4-4 5 5"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v10H3Z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-4 0h8"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="m5 11 7-7 7 7M12 4v16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h7m5 0h4M4 12h2m5 0h9M4 17h10m5 0h1"/><circle cx="13.5" cy="7" r="2.5"/><circle cx="8.5" cy="12" r="2.5"/><circle cx="16.5" cy="17" r="2.5"/></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 12 7-12 7Z"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 1 3 6.7M3 12V5m0 7h7m2-5v5l3 2"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 2 2.3 6.7L21 11l-6.7 2.3L12 20l-2.3-6.7L3 11l6.7-2.3L12 2Zm8 14v5m-2.5-2.5h5"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></symbol>
+  </svg>
+  <div id="app"></div>
+  <dialog id="viewer" aria-labelledby="viewer-title"></dialog>
+  <dialog id="prefs" class="prefs-dialog" aria-labelledby="prefs-title"></dialog>
+  <dialog id="confirm-action" class="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-detail">
+    <form method="dialog" class="confirm-form">
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-detail"></p>
+      <div class="confirm-buttons">
+        <button class="works-ghost" value="cancel" autofocus>取消</button>
+        <button class="works-primary" value="confirm" data-confirm-label>确认</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="worklog" class="worklog-dialog" aria-labelledby="worklog-title"></dialog>
+  <dialog id="workrename" class="works-dialog workrename-dialog" aria-labelledby="workrename-title">
+    <form class="workrename-form" id="workrename-form" novalidate>
+      <p class="works-dialog-eyebrow">历史工程</p>
+      <h2 id="workrename-title">重命名工程</h2>
+      <label for="workrename-input">工程名称</label>
+      <input id="workrename-input" name="title" type="text" maxlength="40" autocomplete="off" placeholder="给这份工程起个名字" aria-describedby="workrename-hint" data-workrename-input>
+      <p class="workrename-hint" id="workrename-hint" data-workrename-hint role="alert" hidden></p>
+      <div class="workrename-actions">
+        <button type="button" class="works-ghost" data-works-rename-cancel>取消</button>
+        <button type="submit" class="works-primary">保存名称</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

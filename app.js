@@ -1266,6 +1266,57 @@ window.HuaNianRefs = {
   clear: () => clearPick()
 };
 
+/* 首页流派轮播 · Dock 式悬停放大
+   指针在轮播带内时，按与指针的水平距离给卡片写入 --dock（0–1），CSS 据此平滑放大；
+   指针移到轮播带外或离开页面时复位（轮播暂停/恢复由 :hover 与 .is-paused 控制）。 */
+(() => {
+  const REACH = 2;          // 影响半径 = 卡片宽 × 2（左右各约两张卡）
+  let frame = 0;
+  let lastX = null;
+  let active = false;
+  const motionOff = () => prefs.motion === 'reduced' || reduceMotion.matches;
+  const clearDock = () => {
+    app.querySelectorAll('.carousel-group .school-card').forEach(card => {
+      card.style.removeProperty('--dock');
+      card.style.removeProperty('z-index');
+    });
+  };
+  const stop = () => {
+    active = false; lastX = null;
+    if (frame) { cancelAnimationFrame(frame); frame = 0; }
+    clearDock();
+  };
+  const paint = () => {
+    frame = 0;
+    const track = app.querySelector('.carousel-track');
+    if (!track || !active || lastX == null || motionOff()) { clearDock(); return; }
+    for (const card of track.querySelectorAll('.carousel-group .school-card')) {
+      const rect = card.getBoundingClientRect();
+      const width = card.offsetWidth || 1;
+      const center = rect.left + rect.width / 2;
+      const t = Math.max(0, 1 - Math.abs(lastX - center) / (width * REACH));
+      const eased = t * t * (3 - 2 * t);
+      if (eased > 0.002) {
+        card.style.setProperty('--dock', eased.toFixed(3));
+        card.style.zIndex = String(Math.round(eased * 30));
+      } else {
+        card.style.removeProperty('--dock');
+        card.style.removeProperty('z-index');
+      }
+    }
+  };
+  app.addEventListener('pointermove', event => {
+    if (event.pointerType === 'touch') return;
+    const shell = event.target.closest ? event.target.closest('.carousel-shell') : null;
+    if (!shell || event.target.closest('.carousel-arrow')) { stop(); return; }
+    active = true; lastX = event.clientX;
+    if (!frame) frame = requestAnimationFrame(paint);
+  }, { passive: true });
+  app.addEventListener('pointerleave', stop);
+  window.addEventListener('blur', stop);
+  reduceMotion.addEventListener?.('change', () => { if (motionOff()) stop(); });
+})();
+
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 window.addEventListener('hashchange', navigate);
 mount(readRoute(), false);

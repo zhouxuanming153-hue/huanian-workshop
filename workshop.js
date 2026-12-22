@@ -1868,18 +1868,124 @@
     if (out) { const txt = Math.round(v.scale * 100) + '%'; if (out.textContent !== txt) out.textContent = txt; }
   }
 
-  /* 动态点阵：.wk-grid 是 .wk-world 的子元素，所以天然随平移/缩放一起变换。
-     .wk-grid 的几何固定为 28 的整数倍并钉在世界原点（见 workshop.css），
-     这里只需要在缩放时更新透明度（同值不写）；不再每帧读取视口尺寸或改写 left/top/width/height，
-     避免平移时强制布局。 */
+  /* 动态点阵（R8）：.wk-grid 是 .wk-world 的子元素，天然随平移/缩放一起变换；几何固定为 28 的整数倍并钉在世界原点（见 workshop.css）。
+     只为性能与手感服务，每帧只做极轻的判断，不再反复写样式：
+       · scale < GRID_HIDE：点阵隐藏（display:none，不进入绘制/合成，缩得很小再平移不再有密集点阵的重绘压力）；
+       · 隐藏状态下放大到 ≥ GRID_SHOW：以视口中心为圆心泛起一圈涟漪，mask 圆形揭示点阵（减弱动效时直接出现）；
+       · 两档阈值之间保持现状（滞回），避免在临界值附近来回抖动；
+       · 初始进入画布按当前缩放直接落位，不播动画。 */
+  const GRID_HIDE = 0.50;
+  const GRID_SHOW = 0.55;
+  const GRID_ORIGIN_X = 14000;   /* .wk-grid 几何：left -14000px / top -9800px —— 世界原点在点阵元素内的位置 */
+  const GRID_ORIGIN_Y = 9800;
+  const GRID_RIPPLE_MS = 1050;
+  let gridFx = null;             /* { grid, hidden, raf, ring, animating } */
+
+  function gridMotionReduced() {
+    try {
+      const pref = window.HuaNianPrefs && window.HuaNianPrefs.get ? window.HuaNianPrefs.get() : null;
+      if (pref && pref.motion === 'reduced') return true;
+    } catch (err) { /* noop */ }
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  function clearGridRipple() {
+    if (!gridFx) return;
+    if (gridFx.raf) cancelAnimationFrame(gridFx.raf);
+    gridFx.raf = 0;
+    gridFx.animating = false;
+    const grid = gridFx.grid;
+    if (grid) {
+      grid.classList.remove('is-rippling');
+      ['--wk-rx', '--wk-ry', '--wk-r', '--wk-rf'].forEach((k) => grid.style.removeProperty(k));
+    }
+    if (gridFx.ring) gridFx.ring.classList.remove('is-on');
+  }
+
+  /* 涟漪涌现：以视口中心（= 世界坐标里的一个点）为圆心，mask 的硬半径从 0 扩到盖住视口四角；
+     屏幕上同步一圈柔光圆环向外扩散。两者用同一条缓动曲线与时长（GRID_RIPPLE_MS / CSS 1.05s）。 */
+  function startGridRipple(grid) {
+    const vp = viewportEl();
+    if (!vp || !S || !S.project.view) return;
+    const v = S.project.view;
+    const rect = vp.getBoundingClientRect();
+    if (rect.width < 30 || rect.height < 30) return;
+    clearGridRipple();
+    const cx = rect.width / 2, cy = rect.height / 2;
+    const wx = (cx - v.x) / v.scale, wy = (cy - v.y) / v.scale;  /* 涟漪圆心（世界坐标） */
+    const cover = Math.hypot(cx, cy) / v.scale;                  /* 盖住视口四角所需的世界半径 */
+    const feather = Math.max(22, 52 / v.scale);                  /* 边缘羽化宽度 */
+    const total = cover + feather + 10;
+    grid.style.setProperty('--wk-rx', (wx + GRID_ORIGIN_X).toFixed(1) + 'px');
+    grid.style.setProperty('--wk-ry', (wy + GRID_ORIGIN_Y).toFixed(1) + 'px');
+    grid.style.setProperty('--wk-r', '0px');
+    grid.style.setProperty('--wk-rf', feather.toFixed(1) + 'px');
+    grid.classList.add('is-rippling');
+    let ring = vp.querySelector('.wk-ripple');
+    if (!ring) {
+      ring = document.createElement('span');
+      ring.className = 'wk-ripple';
+      ring.setAttribute('aria-hidden', 'true');
+      vp.appendChild(ring);
+    }
+    const ringD = Math.hypot(rect.width, rect.height) + 30;
+    ring.style.left = cx + 'px';
+    ring.style.top = cy + 'px';
+    ring.style.width = ringD + 'px';
+    ring.style.height = ringD + 'px';
+    ring.classList.remove('is-on');
+    gridFx.ring = ring;
+    if (gridMotionReduced()) {           /* 减弱动效：不播涟漪，直接把点阵全部带出 */
+      grid.style.setProperty('--wk-r', total.toFixed(1) + 'px');
+      clearGridRipple();
+      return;
+    }
+    void ring.offsetWidth;               /* 重启动画 */
+    ring.classList.add('is-on');
+    gridFx.animating = true;
+    const t0 = performance.now();
+    const ease = (t) => 1 - Math.pow(1 - t, 3);
+    const tick = (now) => {
+      if (!gridFx || gridFx.grid !== grid || !gridFx.animating) return;
+      const t = Math.min(1, (now - t0) / GRID_RIPPLE_MS);
+      grid.style.setProperty('--wk-r', (total * ease(t)).toFixed(1) + 'px');
+      if (t < 1) { gridFx.raf = requestAnimationFrame(tick); }
+      else {
+        gridFx.raf = 0;
+        gridFx.animating = false;
+        grid.classList.remove('is-rippling');
+        ['--wk-rx', '--wk-ry', '--wk-r', '--wk-rf'].forEach((k) => grid.style.removeProperty(k));
+        if (gridFx.ring) gridFx.ring.classList.remove('is-on');
+      }
+    };
+    gridFx.raf = requestAnimationFrame(tick);
+  }
+
   function syncGrid() {
     if (!root || !S || !S.project.view) return;
     const world = worldEl();
     if (!world) return;
     const grid = world.querySelector('.wk-grid');
     if (!grid) return;
-    const op = String(clamp((S.project.view.scale - 0.14) / 0.22, 0.35, 1));
-    if (grid.dataset.gridOp !== op) { grid.dataset.gridOp = op; grid.style.opacity = op; }
+    const scale = S.project.view.scale;
+    if (!gridFx || gridFx.grid !== grid) {
+      if (gridFx) clearGridRipple();
+      gridFx = { grid, hidden: null, raf: 0, ring: null, animating: false };
+    }
+    if (gridFx.hidden === null) {
+      gridFx.hidden = scale < GRID_HIDE;
+      grid.classList.toggle('is-grid-off', gridFx.hidden);
+      return;
+    }
+    if (!gridFx.hidden && scale < GRID_HIDE) {
+      gridFx.hidden = true;
+      clearGridRipple();
+      grid.classList.add('is-grid-off');
+    } else if (gridFx.hidden && scale >= GRID_SHOW) {
+      gridFx.hidden = false;
+      grid.classList.remove('is-grid-off');
+      startGridRipple(grid);
+    }
   }
 
   function fitView(persist) {
@@ -2692,6 +2798,8 @@
   function destroy() {
     if (S?.wheelTimer) saveProject();
     flushArchive();
+    clearGridRipple();
+    gridFx = null;
     unbind();
     if (S && S.recog) { try { S.recog.abort(); } catch (err) { /* noop */ } }
     if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (err) { /* noop */ } }

@@ -154,7 +154,7 @@
   position: relative; z-index: 3;
   flex: none;
   display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-  padding: 11px clamp(14px, 2.4vw, 28px);
+  padding: 13px clamp(14px, 2.4vw, 28px);
   background: rgba(var(--shade-rgb), .42);
   border-bottom: 1px solid rgba(220, 180, 122, .16);
 }
@@ -170,10 +170,10 @@
 }
 .wk-chat-who b { display: block; font-size: 14.5px; font-weight: 650; color: #fbeed6; letter-spacing: .03em; }
 .wk-chat-who small { display: block; font-size: 12px; color: var(--soft); }
-.wk-chat-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.wk-chat-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .wk-tool-chip {
   display: inline-flex; align-items: center; gap: 5px;
-  height: 34px; padding: 0 11px;
+  height: 36px; padding: 0 13px;
   border-radius: 999px;
   border: 1px solid var(--line);
   background: rgba(var(--bg-rgb), .55);
@@ -200,21 +200,21 @@
   position: relative; z-index: 1;
   flex: 1; min-height: 0;
   overflow-y: auto;
-  padding: 22px clamp(14px, 2.6vw, 36px) 26px;
+  padding: 28px clamp(14px, 2.6vw, 36px) 32px;
   scroll-behavior: smooth;
   overscroll-behavior: contain;
 }
 .wk-chat-scroll:focus-visible { outline-offset: -4px; }
 .wk-chat-intro, .wk-thread { width: min(100%, 800px); margin-inline: auto; }
-.wk-chat-intro { margin-bottom: 18px; }
+.wk-chat-intro { margin-bottom: 24px; }
 .wk-chat-intro h1 {
   font: 750 clamp(24px, 2.5vw, 40px)/1.34 var(--serif);
   letter-spacing: .03em; color: #fbeed6;
   text-shadow: 0 2px 16px rgba(0, 0, 0, .3);
 }
-.wk-chat-intro p { margin-top: 6px; color: #cbb89c; font-size: 14.5px; line-height: 1.7; }
-.wk-thread { list-style: none; margin: 0 auto; padding: 0; display: flex; flex-direction: column; gap: 16px; }
-.wk-msg { display: flex; align-items: flex-start; gap: 10px; animation: wkMsgIn .32s var(--ease); }
+.wk-chat-intro p { margin-top: 10px; color: #cbb89c; font-size: 14.5px; line-height: 1.75; }
+.wk-thread { list-style: none; margin: 0 auto; padding: 0; display: flex; flex-direction: column; gap: 22px; }
+.wk-msg { display: flex; align-items: flex-start; gap: 13px; animation: wkMsgIn .32s var(--ease); }
 .wk-msg .wk-avatar-sm {
   width: 32px; height: 32px; flex: none; margin-top: 2px;
   display: grid; place-items: center; border-radius: 50%;
@@ -224,8 +224,8 @@
 }
 .wk-bubble {
   max-width: min(88%, 640px);
-  padding: 13px 17px;
-  font-size: 16px; line-height: 1.78;
+  padding: 16px 20px;
+  font-size: 16px; line-height: 1.82;
   color: var(--ink);
   background: linear-gradient(160deg, rgba(var(--panel-hi-rgb), .96), rgba(var(--panel-lo-rgb), .97));
   border: 1px solid rgba(220, 180, 122, .24);
@@ -256,14 +256,14 @@
 .wk-choices {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
-  gap: 9px;
-  margin-top: 13px;
+  gap: 12px;
+  margin-top: 16px;
 }
 .wk-choice {
-  display: flex; align-items: center; gap: 10px;
-  min-height: 56px; padding: 9px 12px;
+  display: flex; align-items: center; gap: 13px;
+  min-height: 64px; padding: 12px 15px;
   text-align: left;
-  border-radius: 16px;
+  border-radius: 17px;
   border: 1px solid rgba(220, 180, 122, .3);
   background: rgba(var(--shade-rgb), .62);
   color: var(--ink); font-size: 15px; font-weight: 550;
@@ -278,12 +278,12 @@
   box-shadow: 0 0 0 3px rgba(244, 168, 92, .12);
 }
 .wk-choice img {
-  width: 44px; height: 44px; flex: none;
-  object-fit: cover; border-radius: 11px;
+  width: 50px; height: 50px; flex: none;
+  object-fit: cover; border-radius: 13px;
   border: 1px solid rgba(220, 180, 122, .4);
 }
-.wk-choice .wk-choice-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.wk-choice small { font-size: 11.5px; font-weight: 400; color: var(--soft); }
+.wk-choice .wk-choice-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.wk-choice small { font-size: 12px; font-weight: 400; color: var(--soft); line-height: 1.45; }
 .wk-choice .wk-swatch { width: 24px; height: 24px; flex: none; border-radius: 50%; background: var(--c); border: 2px solid rgba(255, 246, 228, .7); box-shadow: 0 0 0 2px rgba(0, 0, 0, .25); }
 .wk-choice .wk-glyph { flex: none; width: 24px; height: 24px; display: grid; place-items: center; color: var(--amber); }
 .wk-choice .wk-glyph .icon { width: 21px; height: 21px; }
@@ -298,29 +298,29 @@
 .wk-choice.is-soft { border-style: dashed; color: #e6d3b6; font-weight: 500; }
 .wk-choice .wk-choice-tag { margin-left: auto; font-size: 11px; font-weight: 600; color: var(--gold-bright); background: rgba(244, 168, 92, .16); border-radius: 999px; padding: 2px 7px; flex: none; }
 .wk-summary-strip {
-  width: min(100%, 800px); margin: 11px auto 0; display: flex; flex-wrap: wrap; gap: 6px;
+  width: min(100%, 800px); margin: 16px auto 0; display: flex; flex-wrap: wrap; gap: 8px;
 }
 .wk-summary-strip span {
-  font-size: 12px; color: #e9d6b8; padding: 3px 9px; border-radius: 999px;
+  font-size: 12.5px; color: #e9d6b8; padding: 5px 12px; border-radius: 999px;
   border: 1px solid rgba(220, 180, 122, .26); background: rgba(var(--shade-rgb), .5);
 }
 .wk-summary-strip span b { color: var(--gold-bright); font-weight: 650; }
 .wk-chat.is-large .wk-bubble { font-size: 19px; line-height: 1.82; }
 .wk-chat.is-large .wk-msg-user .wk-bubble { font-size: 18.5px; }
-.wk-chat.is-large .wk-choice { font-size: 17px; min-height: 62px; }
+.wk-chat.is-large .wk-choice { font-size: 17px; min-height: 68px; }
 .wk-chat.is-large .wk-choice small { font-size: 12.5px; }
 .wk-chat.is-large .wk-chat-intro p { font-size: 16.5px; }
 .wk-chat.is-large .wk-summary-strip span { font-size: 13px; }
 
 .wk-chat-foot {
   position: relative; z-index: 3; flex: none;
-  padding: 11px clamp(12px, 2.6vw, 34px) 12px;
+  padding: 13px clamp(12px, 2.6vw, 34px) 14px;
   background: linear-gradient(180deg, rgba(var(--shade-rgb), .72), rgba(var(--shade-rgb), .96));
   border-top: 1px solid rgba(220, 180, 122, .2);
   backdrop-filter: blur(12px);
 }
 .wk-chat-only .wk-chat-foot { padding-inline: max(clamp(12px, 3vw, 40px), calc((100% - 860px) / 2)); }
-.wk-chat-form { width: min(100%, 800px); margin-inline: auto; display: flex; align-items: flex-end; gap: 9px; }
+.wk-chat-form { width: min(100%, 800px); margin-inline: auto; display: flex; align-items: flex-end; gap: 10px; }
 .wk-chat-field {
   flex: 1; min-width: 0;
   display: flex; align-items: flex-end; gap: 4px;
@@ -365,7 +365,7 @@
 .wk-chat-send:hover { filter: brightness(1.04); }
 .wk-chat-send:active { transform: translateY(1px); }
 .wk-chat-foot-note {
-  width: min(100%, 800px); margin: 7px auto 0;
+  width: min(100%, 800px); margin: 9px auto 0;
   display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
   font-size: 11.5px; color: #a3917c;
 }
@@ -526,7 +526,7 @@
 .wk-node-body .wk-elip { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .wk-node-body .wk-elip-1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wk-node-img { width: 100%; height: 86px; object-fit: cover; border-radius: 10px; border: 1px solid rgba(220, 180, 122, .3); background: var(--navy-800); }
-.wk-node-img.is-original { object-fit: contain; padding: 3px; }
+.wk-node-img.is-original { object-fit: cover; padding: 0; }
 .wk-node-img.is-variant-1 { filter: sepia(.35) saturate(1.45) hue-rotate(-10deg); }
 .wk-node-img.is-variant-2 { filter: saturate(1.25) contrast(1.08) hue-rotate(6deg); }
 .wk-scheme { display: flex; flex-wrap: wrap; gap: 5px; }
@@ -850,7 +850,7 @@
   box-shadow: 0 10px 24px rgba(0, 0, 0, .35);
 }
 .wk-inspector-preview img { width: 100%; height: 168px; object-fit: cover; display: block; }
-.wk-inspector-preview img.is-original { object-fit: contain; padding: 10px; background: linear-gradient(160deg, var(--navy-700), var(--navy-850)); }
+.wk-inspector-preview img.is-original { object-fit: cover; padding: 0; }
 .wk-inspector-preview img.is-variant-1 { filter: sepia(.35) saturate(1.45) hue-rotate(-10deg); }
 .wk-inspector-preview img.is-variant-2 { filter: saturate(1.25) contrast(1.08) hue-rotate(6deg); }
 .wk-preview-tag {
@@ -1052,8 +1052,8 @@
   .wk-hint { display: none; }
   .wk-legend-text small { display: none; }
   .wk-chat-top { gap: 8px; }
-  .wk-chat-tools { gap: 4px; }
-  .wk-tool-chip { padding: 0 9px; font-size: 12px; }
+  .wk-chat-tools { gap: 6px; }
+  .wk-tool-chip { padding: 0 10px; font-size: 12px; }
 }
 @media (max-width: 860px) {
   .wk { --wk-chat-w: clamp(290px, 37vw, 340px); }
@@ -1084,26 +1084,26 @@
     width: min(232px, 78%); background: rgba(var(--panel-lo-rgb), .985);
     box-shadow: 16px 0 40px rgba(0, 0, 0, .6);
   }
-  .wk-chat-top { padding: 8px 12px; }
+  .wk-chat-top { padding: 10px 12px; }
   .wk-chat-who small { display: none; }
-  .wk-chat-scroll { padding: 14px 12px 16px; }
+  .wk-chat-scroll { padding: 20px 14px 24px; }
   .wk-chat-intro h1 { font-size: 22px; }
-  .wk-chat-intro p { font-size: 13.5px; }
-  .wk-bubble { font-size: 15px; padding: 11px 14px; }
+  .wk-chat-intro p { font-size: 14px; }
+  .wk-bubble { font-size: 15px; padding: 14px 16px; }
   .wk-msg-user .wk-bubble { font-size: 14.5px; }
   .wk-msg .wk-avatar-sm { display: none; }
-  .wk-bubble { max-width: 92%; }
-  .wk-choices { grid-template-columns: repeat(auto-fit, minmax(126px, 1fr)); gap: 7px; }
-  .wk-choice { min-height: 52px; padding: 7px 9px; font-size: 14px; gap: 8px; }
-  .wk-choice img { width: 36px; height: 36px; }
-  .wk-chat-form { gap: 7px; }
-  .wk-chat-field { padding-left: 12px; border-radius: 18px; }
+  .wk-bubble { max-width: 94%; }
+  .wk-choices { grid-template-columns: repeat(auto-fit, minmax(126px, 1fr)); gap: 11px; margin-top: 16px; }
+  .wk-choice { min-height: 68px; padding: 12px 12px; font-size: 15px; gap: 12px; }
+  .wk-choice img { width: 48px; height: 48px; border-radius: 12px; }
+  .wk-chat-form { gap: 9px; }
+  .wk-chat-field { padding-left: 14px; border-radius: 18px; }
   .wk-chat-field textarea { font-size: 16px; }
   .wk-voice span { display: none; }
   .wk-voice { padding: 0 8px; }
-  .wk-chat-send { height: 46px; padding: 0 13px; }
+  .wk-chat-send { height: 48px; padding: 0 13px; }
   .wk-chat-send span { display: none; }
-  .wk-chat-foot { padding: 9px 10px 10px; }
+  .wk-chat-foot { padding: 11px 12px 12px; }
   .wk-canvas-head { top: 8px; left: 8px; right: 8px; gap: 6px; }
   .wk-icon-btn { width: 36px; height: 36px; border-radius: 11px; }
   .wk-ai-btn, .wk-run-btn { height: 36px; padding: 0 9px; font-size: 12px; border-radius: 12px; }
@@ -1122,10 +1122,10 @@
 }
 @media (max-width: 420px) {
   .wk-chat-who small { display: none; }
-  .wk-tool-chip { height: 32px; padding: 0 8px; font-size: 11.5px; }
-  .wk-chat-intro h1 { font-size: 20px; }
+  .wk-tool-chip { height: 36px; padding: 0 10px; font-size: 12px; }
+  .wk-chat-intro h1 { font-size: 22px; }
   .wk-choices { grid-template-columns: 1fr; }
-  .wk-chat-tools { gap: 3px; }
+  .wk-chat-tools { gap: 6px; }
   .wk-ai-btn::after { content: 'AI 整理'; }
   .wk-run-btn span { display: none; }
   .wk-run-btn { width: 36px; padding: 0; }
@@ -1498,11 +1498,11 @@ html[data-style="daylight"] .wk-grid {
   .wk[data-wk-mode="chat"] .wk-chat-intro,
   .wk[data-wk-mode="chat"] .wk-summary-strip,
   .wk[data-wk-mode="chat"] .wk-thread { width: auto; margin-inline: 0; }
-  .wk[data-wk-mode="chat"] .wk-chat-intro { margin-bottom: 16px; }
+  .wk[data-wk-mode="chat"] .wk-chat-intro { margin-bottom: 22px; }
   .wk[data-wk-mode="chat"] .wk-chat-intro h1 { font-size: clamp(30px, 2.5vw, 42px); }
   .wk[data-wk-mode="chat"] .wk-chat-intro p { font-size: 15.5px; }
-  .wk[data-wk-mode="chat"] .wk-summary-strip { margin: 8px 0 2px; }
-  .wk[data-wk-mode="chat"] .wk-thread { margin-top: 14px; }
+  .wk[data-wk-mode="chat"] .wk-summary-strip { margin: 12px 0 2px; }
+  .wk[data-wk-mode="chat"] .wk-thread { margin-top: 16px; }
   .wk[data-wk-mode="chat"] .wk-chat-aside { display: block; grid-column: 2; grid-row: 1; align-self: start; position: sticky; top: 4px; min-width: 0; }
   .wk[data-wk-mode="chat"] .wk-chat-foot { padding-inline: max(clamp(20px, 2.5vw, 40px), calc((100% - 1236px) / 2)); }
   .wk[data-wk-mode="chat"] .wk-chat-form { width: 100%; max-width: calc(100% - 352px); margin-inline: 0; }
@@ -1872,4 +1872,168 @@ html[data-style="daylight"] .wk-result-mark { background: #f2e4cc; color: #99612
   .wk-msg.has-result .wk-bubble { width: min(88%,640px); padding-inline: 12px; }
   .wk-chat-result { padding: 10px; }
   .wk-result-art { height: clamp(150px, 30svh, 270px); }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   R7 · 对话创作留白与浮空卡片（2026-12-23 用户反馈）
+   · 顶部工具、摘要胶囊、头像、气泡、选项与输入区按钮统一改为
+     「浮空卡片」：去掉 1px 描边，用层次背景 + 柔影区分，状态用渐变/光环表达
+   · 输入框轮廓、色点、虚线上手态保留语义边界
+   ───────────────────────────────────────────────────────────── */
+html body .wk-chat .wk-tool-chip,
+html body .wk-chat .wk-icon-btn {
+  border: 0;
+  background: var(--float-chip);
+  box-shadow: 0 3px 8px rgba(var(--shade-rgb), .32);
+}
+html body .wk-chat .wk-tool-chip:hover,
+html body .wk-chat .wk-icon-btn:hover:not(:disabled) {
+  background: var(--float-bg-hi);
+  color: var(--gold-bright);
+}
+html body .wk-chat .wk-tool-chip[aria-pressed="true"] {
+  background: var(--float-cta);
+  color: #fff6e7;
+  box-shadow: var(--float-cta-raise);
+}
+html body .wk-chat .wk-summary-strip span {
+  border: 0;
+  background: var(--float-chip);
+  box-shadow: 0 3px 8px rgba(var(--shade-rgb), .28);
+  color: #e9d6b8;
+}
+html[data-style="daylight"] .wk-chat .wk-summary-strip span {
+  background: #f3e7d2;
+  box-shadow: 0 3px 8px rgba(70, 45, 20, .10);
+  color: #5c4632;
+}
+html body .wk-chat .wk-avatar,
+html body .wk-chat .wk-msg .wk-avatar-sm { border: 0; }
+html body .wk-chat .wk-chat-who .wk-avatar { color: #fff3df; }
+html body .wk-chat .wk-bubble {
+  border: 0;
+  box-shadow: 0 10px 26px rgba(var(--shade-rgb), .32);
+}
+html body .wk-chat .wk-msg-note .wk-bubble {
+  background: var(--float-chip);
+  box-shadow: none;
+}
+html body .wk-chat .wk-choice:not(.is-soft) {
+  border: 0;
+  background: var(--float-bg);
+  box-shadow: var(--float-raise);
+}
+html body .wk-chat .wk-choice:not(.is-soft):hover {
+  background: var(--float-bg-hi);
+  box-shadow: var(--float-raise-hi);
+}
+html body .wk-chat .wk-choice:not(.is-soft)[aria-pressed="true"] {
+  background: var(--float-bg-hi);
+  box-shadow: var(--float-raise-hi), inset 0 0 0 2px rgba(244, 168, 92, .6);
+}
+html body .wk-chat .wk-choice img { border: 0; }
+html body .wk-chat .wk-choice.is-wide {
+  background: var(--float-cta);
+  color: #fff8ec;
+  box-shadow: var(--float-cta-raise);
+}
+html body .wk-chat .wk-choice.is-wide:hover {
+  background: var(--float-cta-hi);
+  box-shadow: var(--float-cta-raise-hi);
+}
+html body .wk-chat .wk-chat-send {
+  border: 0;
+  background: var(--float-cta);
+  box-shadow: var(--float-cta-raise);
+}
+html body .wk-chat .wk-chat-send:hover {
+  background: var(--float-cta-hi);
+  box-shadow: var(--float-cta-raise-hi);
+  filter: none;
+}
+html body .wk .wk-chat-open {
+  border: 0;
+  background: var(--float-chip);
+  box-shadow: 0 3px 8px rgba(var(--shade-rgb), .3);
+}
+html body .wk .wk-chat-open:hover { background: var(--float-bg-hi); }
+/* 宽屏案头卡（桌面右栏） */
+html body .wk-chat .wk-aside-card { border: 0; }
+html body .wk-chat .wk-aside-figure { border: 0; }
+html body .wk-chat .wk-aside-figure span { border: 0; }
+html body .wk-chat .wk-aside-list li { border: 0; background: var(--float-chip); }
+html body .wk-chat .wk-aside-link {
+  border: 0;
+  background: var(--float-chip);
+  box-shadow: 0 4px 12px rgba(var(--shade-rgb), .26);
+}
+html body .wk-chat .wk-aside-link:hover {
+  background: var(--float-bg-hi);
+  box-shadow: 0 8px 18px rgba(var(--shade-rgb), .32);
+}
+/* 对话里的起稿结果卡 */
+html body .wk-chat .wk-chat-result {
+  border: 0;
+  background: var(--float-chip);
+  box-shadow: 0 2px 8px rgba(var(--shade-rgb), .22);
+}
+html body .wk-chat .wk-result-mark { border: 0; }
+html body .wk-chat .wk-result-art { border: 0; }
+html body .wk-chat .wk-result-params span { border: 0; background: var(--float-chip); }
+/* 工作台其余小按钮：同去描边（背景/阴影沿用原设计，避免影响既有布局） */
+html body .wk .wk-head-btn,
+html body .wk .wk-icon-btn,
+html body .wk .wk-opt-btn,
+html body .wk .wk-style-btn,
+html body .wk .wk-primary-btn,
+html body .wk .wk-secondary-btn,
+html body .wk .wk-ref-thumb,
+html body .wk .wk-ai-btn,
+html body .wk .wk-run-btn,
+html body .wk .wk-legend,
+html body .wk .wk-pill,
+html body .wk .wk-mode,
+html body .wk .wk-modes,
+html body .wk .wk-palette-item,
+html body .wk .wk-close-btn {
+  border: 0;
+}
+html body .wk .wk-opt-btn img { border: 0; }
+/* 双生窄栏：选项卡片单列排布，图文不再互相挤压 */
+html body .wk-dual .wk-chat .wk-choices { grid-template-columns: 1fr; }
+
+/* ─────────────────────────────────────────────────────────────
+   R8 · 点阵的阈值隐藏与涟漪涌现（2026-12-23）
+   · scale < 50%：.wk-grid 隐藏（display:none，不进入绘制，缩得很小时平移更轻）；
+   · 从隐藏状态放大到 ≥ 55%：以视口中心为圆心泛起一圈涟漪，mask 圆形带出点阵；
+   · 两档之间滞回；初始进入画布不播动画（见 workshop.js syncGrid）。
+   ───────────────────────────────────────────────────────────── */
+.wk-grid.is-grid-off { display: none; }
+.wk-grid.is-rippling {
+  -webkit-mask-image: radial-gradient(circle at var(--wk-rx) var(--wk-ry), #000 0, #000 var(--wk-r), transparent calc(var(--wk-r) + var(--wk-rf)));
+  mask-image: radial-gradient(circle at var(--wk-rx) var(--wk-ry), #000 0, #000 var(--wk-r), transparent calc(var(--wk-r) + var(--wk-rf)));
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+.wk-ripple {
+  position: absolute; z-index: 2; pointer-events: none;
+  width: 2px; height: 2px; border-radius: 50%;
+  border: 1.5px solid rgba(248, 196, 132, .55);
+  box-shadow: 0 0 26px rgba(244, 168, 92, .30), inset 0 0 20px rgba(244, 168, 92, .16);
+  opacity: 0; transform: translate(-50%, -50%) scale(.04);
+  will-change: transform, opacity;
+}
+.wk-ripple.is-on { animation: wkGridRipple 1.05s cubic-bezier(.16, .72, .24, 1) both; }
+html[data-style="daylight"] .wk-ripple {
+  border-color: rgba(150, 100, 40, .5);
+  box-shadow: 0 0 26px rgba(150, 100, 40, .22), inset 0 0 20px rgba(150, 100, 40, .12);
+}
+@keyframes wkGridRipple {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.04); }
+  16% { opacity: .95; }
+  70% { opacity: .38; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wk-ripple.is-on { animation: none; opacity: 0; }
 }

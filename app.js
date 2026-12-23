@@ -1,4 +1,4 @@
-// Each collection combines two concept studies with the original team thumbnail.
+// 其余五派各是两幅 AI 创作示意 + 一幅团队参考图；山东杨家埠是团队提供的 50 幅真实年画（见 yangjiabu-works.js）。
 const schools = [
   { id: 'yangliuqing', name: '天津杨柳青', region: '天津', titles: ['连年有余', '荷塘双鲤'], keywords: ['娃娃 抱鱼', '鲤鱼 莲花'], focus: '28%' },
   { id: 'taohuawu', name: '苏州桃花坞', region: '江苏 · 苏州', titles: ['春园执扇', '水巷灯市'], keywords: ['仕女 园林', '灯笼 水乡'], focus: '34%' },
@@ -8,14 +8,33 @@ const schools = [
   { id: 'wuqiang', name: '河北武强', region: '河北 · 衡水', titles: ['五谷丰登', '童子放鸢'], keywords: ['庄稼画 丰收', '风筝 娃娃'], focus: '45%' }
 ];
 
+/* 杨家埠真实年画：标题、简介与图片来自团队「训练内容图」，由 yangjiabu-works.js 在 app.js 之前载入。
+   数据缺失时退回原来的示意素材，页面不会白屏。每幅的 `intro` 是简介，`keywords` 含简介全文，搜索因此能按画面内容找图。 */
+const yangjiabuWorks = Array.isArray(window.YANGJIABU_WORKS) ? window.YANGJIABU_WORKS : [];
 for (const school of schools) {
   school.file = school.id + '.png';
+  if (school.id === 'yangjiabu' && yangjiabuWorks.length) {
+    school.materials = yangjiabuWorks.map(work => ({
+      id: work.id, title: work.title, src: work.src, thumb: work.thumb || work.src,
+      intro: work.intro, keywords: `${work.title} ${work.intro}`, credit: '团队供图'
+    }));
+    /* 流派封面取《天河配（之一）》的整幅画面（assets/yangjiabu/cover.webp），不是把方图硬裁成横条 */
+    school.cover = { src: 'assets/yangjiabu/cover.webp', title: '天河配（之一）' };
+    continue;
+  }
   school.materials = school.titles.map((title, index) => {
     const id = index === 0 ? 'a' : 'b';
     return { id, title, src: `assets/${school.id}-${id}.jpg`, keywords: school.keywords[index], credit: 'AI 创作示意' };
   });
   school.materials.push({ id: 'original', title: '流派图样局部', src: 'assets/' + school.file, credit: '团队参考图' });
+  school.cover = school.materials[0];
 }
+
+/* 图库详情页每页 8 幅（4 列 × 2 行，一屏看全）；页码写入地址栏 ?page=N，刷新/分享都停留在同一页 */
+const PRINTS_PER_PAGE = 8;
+const printPageCount = school => Math.max(1, Math.ceil(school.materials.length / PRINTS_PER_PAGE));
+const clampPrintPage = (school, value) => Math.min(Math.max(1, Math.floor(Number(value)) || 1), printPageCount(school));
+const escapeHTML = value => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
 const modes = [
   { id: 'chat', label: '对话创作', icon: 'chat', hint: '一步一步选，也可以直接说——选择题、自由说话都行' },
@@ -280,7 +299,7 @@ function footer() {
 }
 
 function schoolCard(school, large = false, lazy = false) {
-  const [cover] = school.materials;
+  const cover = school.cover || school.materials[0];
   return `<a href="#library/${school.id}" class="school-card" data-ink="${school.id}" style="--focus:${school.focus}">
     <img src="${cover.src}" alt="${school.name}流派图样：${cover.title}" decoding="async" width="720" height="540"${lazy ? ' loading="lazy"' : ''}>
     <span class="card-name">${school.name}</span>
@@ -387,7 +406,7 @@ function materialCard(school, material, selected, pick) {
   const picked = idx >= 0;
   const tag = idx === 0 ? '主参考' : '辅参考';
   const inner = `<div class="print-image${material.id === 'original' ? ' original' : ''}">
-      <img src="${material.src}" alt="${material.title}（${material.credit}）" decoding="async" loading="lazy" width="720" height="720">
+      <img src="${material.thumb || material.src}" alt="${material.title}（${material.credit}）" decoding="async" loading="lazy" width="480" height="480">
       ${picked ? `<span class="pick-badge${idx === 0 ? ' is-main' : ''}" data-pick-badge="${key}"><b>${idx + 1}</b><em>${tag}</em></span>` : ''}
     </div>
     <div class="caption"><h3>${material.title}</h3>
@@ -407,7 +426,7 @@ function materialCard(school, material, selected, pick) {
 function pickBarHTML() {
   const { list, count, schoolCount } = pickInfo();
   const thumbs = list.map((it, i) => `<li class="ref-thumb${i === 0 ? ' is-main' : ''}" data-pick-thumb="${it.key}">
-      <img src="${it.material.src}" alt="${i === 0 ? '主参考' : '辅参考 ' + i}：${it.material.title}（${it.school.name}）" width="56" height="56" decoding="async">
+      <img src="${it.material.thumb || it.material.src}" alt="${i === 0 ? '主参考' : '辅参考 ' + i}：${it.material.title}（${it.school.name}）" width="56" height="56" decoding="async">
       <b class="ref-thumb-no" aria-hidden="true">${i + 1}</b>
       <button type="button" class="ref-thumb-x" data-pick-remove="${it.key}" aria-label="移除参考图：${it.material.title}（${it.school.name}）" title="移除《${it.material.title}》">${icon('close')}</button>
     </li>`).join('');
@@ -429,7 +448,7 @@ function modeBoxInnerHTML(pick) {
   const launchArgs = main ? [main.school, main.material] : [];
   const summary = main
     ? `<div class="selected-print" data-pick-summary>
-        <img src="${main.material.src}" alt="主参考图：${main.material.title}" decoding="async" width="240" height="240">
+        <img src="${main.material.thumb || main.material.src}" alt="主参考图：${main.material.title}" decoding="async" width="240" height="240">
         <div><span>${icon('check')} 已选 ${pick.count} 张参考${pick.count > 1 ? ` · 主参考 ＋ ${pick.count - 1} 张辅参考` : ''}${pick.schoolCount > 1 ? ` · 跨流派融合示意（${pick.schoolCount} 个流派）` : ''}</span>
           <h2>${main.material.title}</h2>
           <p>${main.school.name} · ${main.material.credit}</p>
@@ -450,11 +469,35 @@ function modeBoxInnerHTML(pick) {
     <p class="note">${main ? '已选参考图会随创作方式一起带入工作台。' : '共 4 张以内都能多选，也可以跨流派组合。'}</p>`;
 }
 
-function schoolDetail(school, material) {
+/* 图库详情页分页：页码写进 #library/<流派>?page=N，只有一页的流派不显示分页条 */
+function pagerHTML(school, current, pageCount) {
+  if (pageCount <= 1) return '';
+  const base = `#library/${school.id}?page=`;
+  const start = (current - 1) * PRINTS_PER_PAGE + 1;
+  const end = Math.min(current * PRINTS_PER_PAGE, school.materials.length);
+  const step = (target, label, dir) => `<a class="pager-step" href="${base}${target}" rel="${dir === 'prev' ? 'prev' : 'next'}" aria-label="${label}">${dir === 'prev' ? icon('arrow') : ''}<span>${label}</span>${dir === 'prev' ? '' : icon('arrow')}</a>`;
+  const nums = Array.from({ length: pageCount }, (_, i) => i + 1).map(n =>
+    n === current
+      ? `<span class="pager-num is-current" aria-current="page" aria-label="第 ${n} 页，当前页">${n}</span>`
+      : `<a class="pager-num" href="#library/${school.id}?page=${n}" aria-label="第 ${n} 页">${n}</a>`
+  ).join('');
+  return `<nav class="pager" aria-label="${school.name}图样翻页">
+    ${current > 1 ? step(current - 1, '上一页', 'prev') : `<span class="pager-step is-disabled" rel="prev" aria-disabled="true">${icon('arrow')}<span>上一页</span></span>`}
+    <span class="pager-pages">${nums}</span>
+    ${current < pageCount ? step(current + 1, '下一页', 'next') : `<span class="pager-step is-disabled" rel="next" aria-disabled="true"><span>下一页</span>${icon('arrow')}</span>`}
+    <span class="pager-info">第 ${start}–${end} 幅 · 共 ${school.materials.length} 幅</span>
+  </nav>`;
+}
+
+function schoolDetail(school, material, pageNum = 1) {
   const pick = pickInfo();
   const forThisSchool = pick.list.filter(it => it.schoolId === school.id).length;
+  const pageCount = printPageCount(school);
+  const current = clampPrintPage(school, pageNum);
+  const pageStart = (current - 1) * PRINTS_PER_PAGE;
+  const pageItems = school.materials.slice(pageStart, pageStart + PRINTS_PER_PAGE);
   return `<div class="catalog">${header('library')}
-    <main class="page">
+    <main class="page gallery-page${pageCount > 1 ? ' gallery-page--dense has-pager' : ''}">
       ${titleBlock('年画图样库', 'library', '全部流派')}
       <nav class="schools-nav" aria-label="切换年画流派">
         ${schools.map(item => `<a href="#library/${item.id}" ${item === school ? 'aria-current="page"' : ''}>${item.name}</a>`).join('')}
@@ -464,9 +507,10 @@ function schoolDetail(school, material) {
         <section class="proofs">
           <div class="shelf-title">
             <h2>${icon('flower')}${school.name}</h2>
-            <span class="ornament"></span><small>可多选，最多 4 张${forThisSchool ? ` · 本流派已选 ${forThisSchool}` : ''} · 支持跨流派</small>
+            <span class="ornament"></span><small>共 ${school.materials.length} 幅 · 可多选，最多 4 张<span data-pick-school-count>${forThisSchool ? ` · 本流派已选 ${forThisSchool}` : ''}</span> · 支持跨流派</small>
           </div>
-          <div class="prints">${school.materials.map(item => materialCard(school, item, material, pick.list)).join('')}</div>
+          <div class="prints" data-print-page="${current}">${pageItems.map(item => materialCard(school, item, material, pick.list)).join('')}</div>
+          ${pagerHTML(school, current, pageCount)}
         </section>
         <aside class="mode-box">${modeBoxInnerHTML(pick)}</aside>
       </div>
@@ -498,6 +542,11 @@ function refreshPickUI() {
       box.insertAdjacentHTML('beforeend', `<span class="pick-badge${idx === 0 ? ' is-main' : ''}" data-pick-badge="${key}"><b>${idx + 1}</b><em>${tag}</em></span>`);
     }
   });
+  const schoolCountEl = app.querySelector('[data-pick-school-count]');
+  if (schoolCountEl && routeInfo?.school) {
+    const here = pick.list.filter(it => it.schoolId === routeInfo.school.id).length;
+    schoolCountEl.textContent = here ? ` · 本流派已选 ${here}` : '';
+  }
   const bar = app.querySelector('.ref-pick-bar');
   if (bar) bar.outerHTML = pickBarHTML();
   const modeBox = app.querySelector('.mode-box');
@@ -520,17 +569,43 @@ function album(savedOnly) {
     </main>${footer()}</div>`;
 }
 
+/* 弹窗里的「选为参考图」：真正切换参考图选择（再点一次取消），状态写进按钮文本与页面 */
+function viewerPickButton(key) {
+  const picked = pickInfo().list.some(it => it.key === key);
+  return `<button type="button" class="red-link" data-viewer-pick="${key}" aria-pressed="${picked}">${picked ? '已选为参考图' : '选为参考图'} ${icon('arrow')}</button>`;
+}
+
 function showViewer(key) {
   const info = byKey(key);
   const material = info?.material || (key === 'festival' ? {title: HOME_ART.title, src: HOME_ART.panorama, alt: HOME_ART.alt, credit: '团队提供原画 · AI 扩图'} : {title: '阖家团圆', src: 'assets/reunion.png', credit: '团队提供插画'});
-  viewer.className = ['reunion', 'festival'].includes(key) ? 'panorama' : 'single';
-  viewer.innerHTML = `<figure>
-    <img src="${material.src}" alt="${material.alt || material.title}">
-    <figcaption><div><h2 id="viewer-title">${material.title}</h2><p>${info ? info.school.name + ' · ' : ''}${material.credit}</p></div>
-      ${info ? `<a class="red-link" data-dismiss href="#library/${key}">选为参考图 ${icon('arrow')}</a>` : ''}
-    </figcaption>
-  </figure><button class="dismiss" aria-label="关闭预览" data-dismiss>${icon('close')}</button>`;
+  const hasIntro = Boolean(material.intro);
+  viewer.className = ['reunion', 'festival'].includes(key) ? 'panorama' : (hasIntro ? 'detail' : 'single');
+  viewer.innerHTML = hasIntro
+    ? `<figure>
+        <img src="${material.src}" alt="${material.alt || material.title}" width="1200" height="1200">
+        <figcaption><div class="viewer-copy"><h2 id="viewer-title">${material.title}</h2>
+          <p>${info ? info.school.name + ' · ' : ''}${material.credit}</p>
+          <h3>简介</h3>
+          <p class="viewer-intro">${escapeHTML(material.intro).replace(/\n/g, '<br>')}</p></div>
+          ${info ? viewerPickButton(key) : ''}
+        </figcaption>
+      </figure><button class="dismiss" aria-label="关闭预览" data-dismiss>${icon('close')}</button>`
+    : `<figure>
+        <img src="${material.src}" alt="${material.alt || material.title}">
+        <figcaption><div><h2 id="viewer-title">${material.title}</h2><p>${info ? info.school.name + ' · ' : ''}${material.credit}</p></div>
+          ${info ? viewerPickButton(key) : ''}
+        </figcaption>
+      </figure><button class="dismiss" aria-label="关闭预览" data-dismiss>${icon('close')}</button>`;
   viewer.showModal();
+  /* 简介比图注区高时：底部渐隐 + 常显滚动条提示还有下文；滚到底后收起渐隐 */
+  const copy = viewer.querySelector('.viewer-copy');
+  if (copy) {
+    copy.scrollTop = 0;
+    const sync = () => copy.classList.toggle('has-more', copy.scrollHeight - copy.clientHeight - copy.scrollTop > 2);
+    copy.addEventListener('scroll', sync, { passive: true });
+    requestAnimationFrame(sync);
+    setTimeout(sync, 260);
+  }
 }
 
 function showAbout() {
@@ -661,7 +736,7 @@ function workThumb(rec) {
   const pair = WORK_THEME_IMG[rec.story] || ['yangliuqing', 'a'];
   const school = findSchool(pair[0]);
   const material = school?.materials.find(item => item.id === pair[1]);
-  return material ? material.src : 'assets/yangliuqing-a.jpg';
+  return material ? (material.thumb || material.src) : 'assets/yangliuqing-a.jpg';
 }
 function workPlace(rec) {
   const school = rec.schoolId ? findSchool(rec.schoolId) : null;
@@ -932,16 +1007,23 @@ worklogDialog?.addEventListener('close', () => {
 });
 
 function readRoute() {
-  /* 链接可能携带 ?pick=...（参考图随 CTA 带入），解析路由时忽略 query */
-  const [page, section, id, subId] = location.hash.slice(1).split('?')[0].split('/');
+  /* 链接可能携带 ?pick=...（参考图随 CTA 带入）；图库详情页另外读取 ?page=N 作分页 */
+  const [hashPath, query = ''] = location.hash.slice(1).split('?');
+  const [page, section, id, subId] = hashPath.split('/');
   const school = findSchool(page === 'work' ? id : section);
   const chosenId = page === 'work' ? subId : id;
   const material = school?.materials.find(item => item.id === chosenId) || school?.materials[0];
-  return { page: ['library','projects','works','work'].includes(page) ? page : 'home', section, school, material };
+  const inLibrary = page === 'library' && school;
+  const chosenIndex = inLibrary && chosenId ? school.materials.findIndex(item => item.id === chosenId) : -1;
+  const wantedPage = inLibrary ? new URLSearchParams(query).get('page') : null;
+  const pageNum = inLibrary
+    ? clampPrintPage(school, wantedPage || Math.floor(Math.max(0, chosenIndex) / PRINTS_PER_PAGE) + 1)
+    : 1;
+  return { page: ['library','projects','works','work'].includes(page) ? page : 'home', section, school, material, pageNum };
 }
 
 function mount(route, preserveScroll) {
-  const { page, section, school, material } = route;
+  const { page, section, school, material, pageNum } = route;
   const inStudio = page === 'work';
   const scroll = preserveScroll ? window.scrollY : 0;
   const firstMount = !mountedOnce;
@@ -961,7 +1043,7 @@ function mount(route, preserveScroll) {
     Workshop.bind();
   } else if (page === 'library') {
     document.title = (school?.name || '年画图样库') + ' · 画年';
-    app.innerHTML = school ? schoolDetail(school, material) : library();
+    app.innerHTML = school ? schoolDetail(school, material, pageNum) : library();
   } else if (page === 'works') {
     document.title = '历史工程 · 画年';
     /* 历史工程不读取图库带入的 pick：进入历史工程页即清理，避免继续创作时被旧选择污染 */
@@ -1024,7 +1106,9 @@ function navigate() {
   app.querySelectorAll('[style*="view-transition-name"]').forEach(el => el.style.removeProperty('view-transition-name'));
   delete document.documentElement.dataset.routeMotion;
   hidePopups();
-  if (sameBook && from.school === next.school && from.material === next.material) return;
+  if (sameBook && from.school === next.school && from.material === next.material && from.pageNum === next.pageNum) { routeInfo = next; return; }
+  /* 同一流派翻页：回到页首，不保留旧页码的滚动位置 */
+  if (sameBook && from.school === next.school && from.pageNum !== next.pageNum) window.scrollTo(0, 0);
 
   const reduced = document.hidden || reduceMotion.matches || prefs.motion === 'reduced';
   const type = routeMotion(from,next);
@@ -1143,6 +1227,22 @@ document.addEventListener('click', async event => {
     app.querySelector('.ref-pick-bar')?.focus({ preventScroll: true });
     return;
   }
+  /* ── 图样简介弹窗：点「选为参考图」切换选择（不关弹窗，提示与页面同步） ── */
+  if (action.viewerPick) {
+    const key = action.viewerPick;
+    const res = togglePick(key);
+    if (!res.ok) {
+      if (res.full) refsToast(`最多选 ${REF_PICK_MAX} 张参考图，已选满 ${REF_PICK_MAX} 张；请先移除一张再选新的。`);
+      return;
+    }
+    if (routeInfo?.page === 'library' && routeInfo.school) refreshPickUI();
+    const nowPicked = pickInfo().list.some(it => it.key === key);
+    button.setAttribute('aria-pressed', String(nowPicked));
+    button.innerHTML = `${nowPicked ? '已选为参考图' : '选为参考图'} ${icon('arrow')}`;
+    if (res.removed) refsToast(`已取消《${res.title}》的参考图选择`);
+    else refsToast(res.index === 0 ? `已选为主参考：《${res.title}》（第 1 / ${REF_PICK_MAX} 张）` : `已选为辅参考：《${res.title}》（第 ${res.index + 1} / ${REF_PICK_MAX} 张）`);
+    return;
+  }
   /* ── 历史工程：#works 页面内的操作 ── */
   if ('worksFilter' in action) {
     worksState.mode = action.worksFilter;
@@ -1253,14 +1353,19 @@ app.addEventListener('input', event => {
   let results = 0;
   for (const card of app.querySelectorAll('.school-card')) {
     const school = findSchool(card.dataset.ink);
-    const match = school.materials.find(item =>
-      [school.name, school.region, item.title, item.keywords].join(' ').includes(term)
-    );
+    const match = term
+      ? school.materials.find(item => [school.name, school.region, item.title, item.keywords].join(' ').includes(term))
+      : school.materials[0];
     card.hidden = !match;
     if (!match) continue;
     results++;
-    card.href = '#library/' + materialKey(school, match);
-    card.querySelector('img').src = match.src;
+    /* 清空搜索后恢复流派封面（杨家埠用 1.74:1 的天河配封面，不再是第一张方图） */
+    const cover = term ? { src: match.thumb || match.src, title: match.title } : (school.cover || school.materials[0]);
+    card.href = term ? '#library/' + materialKey(school, match) : '#library/' + school.id;
+    const img = card.querySelector('img');
+    img.src = cover.src;
+    img.alt = `${school.name}流派图样：${cover.title}`;
+    img.style.objectPosition = term ? 'center 50%' : '';
   }
   app.querySelector('.no-match').hidden = results > 0;
 });

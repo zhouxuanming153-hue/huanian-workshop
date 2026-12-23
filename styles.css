@@ -307,27 +307,7 @@ select option { background: var(--navy-850); color: var(--ink); }
 .footer :is(button, a) { padding-block: 10px; transition: color .22s; }
 .footer :is(button, a):hover { color: var(--amber); }
 
-/* 首页：灯市夜色 × 橙金书法 */
-.landing { --shelf: clamp(216px, 27svh, 325px); --hero: max(600px, calc(100svh - var(--head) - var(--foot))); }
-.landing .hero {
-  height: max(600px, calc(100svh - var(--head) - var(--foot)));
-  overflow: hidden;
-  background: var(--navy-800);
-}
-.hero { position: relative; isolation: isolate; z-index: 1; background: var(--navy-800); color: #fff7df; }
-.scene, .scene::after, .motes { position: absolute; inset: 0; }
-.scene { overflow: hidden; }
-.scene-art { width: 100%; height: 100%; object-fit: cover; object-position: 50% 48%; opacity: .94; }
-.scene::after { content: ''; background: linear-gradient(180deg, rgba(var(--shade-rgb), .32) 0%, rgba(var(--shade-rgb), .10) 32%, rgba(var(--shade-rgb), .62) 100%); }
-.motes i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: var(--amber); opacity: 0; box-shadow: 0 0 10px #fdc479, 0 0 18px #ffb04b; z-index: 2; animation: sparks 12s ease-in-out infinite; }
-.motes i:nth-child(3n) { width: 5px; height: 4px; animation-duration: 17s; }
-.inscription { position: absolute; top: 29%; left: 50%; transform: translate(-50%, -50%); width: min(54vw, calc(var(--hero) * 1.12), 780px); color: #fff1cd; text-align: center; pointer-events: none; z-index: 2; }
-.inscription h1 { position: relative; display: flow-root; }
-.title-lettering {
-  display: block; position: relative; margin-block: -6% -4.5%;
-  filter: drop-shadow(0 3px 10px rgba(40,14,4,.55));
-}
-.inscription h1 .title-lettering img { display:block; width:100%; height:auto; margin:0; }
+/* 首页题字与交互 */
 /* Fine, separated glints rise around the printed strokes; the lettering itself stays still. */
 .title-sparks {position:absolute;inset:0;pointer-events:none;z-index:1;--spark:#ffe3a0;--spark-glow:#e7a34d;}
 .inscription .title-sparks i {
@@ -349,141 +329,12 @@ html[data-style="daylight"] .title-sparks {--spark:#d08c3e;--spark-glow:#d2a25d;
 }
 @media(prefers-reduced-motion:reduce) { .title-sparks {display:none;} }
 html[data-motion="reduced"] .title-sparks {display:none;}
-.title-stamp { position: absolute; left: 100%; bottom: 20%; background: var(--grad-c); padding: 5px 2px; writing-mode: vertical-rl; border: 1px solid #ffcf88; border-radius: 4px; font: 700 clamp(12px, 1vw, 18px)/1.12 var(--serif); letter-spacing: .08em; transform: rotate(3deg); animation: stamp .38s var(--ease) .82s both; }
-.inscription p { position: relative; display: flex; justify-content: center; align-items: center; gap: 22px; font: 700 clamp(16px, 1.36vw, 25px)/1.5 var(--serif); letter-spacing: .38em; color: #ffe6b6; text-shadow: 0 1px 5px #3c1703, 0 1px 12px rgba(66, 22, 8, .55); padding-left: .38em; animation: rise .62s var(--ease) .43s backwards; }
-.inscription i, .ornament { height: 1px; position: relative; display: block; }
-.inscription i { width: 11%; background: linear-gradient(90deg, transparent, #ffe9bf); }
-.inscription i:last-child { transform: rotate(180deg); }
-.inscription i::after, .ornament::after { position: absolute; top: -2.5px; right: 0; width: 6px; height: 6px; transform: rotate(45deg); background: currentColor; content: ''; }
-.story {
-  position: absolute;
-  top: 49%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: clamp(670px, 56vw, 930px);
-  min-height: 70px;
-  padding: 7px 9px 7px 13px;
-  display: flex;
-  align-items: center;
-  border: 1px solid rgba(233, 196, 141, .74);
-  border-radius: var(--r-pill);
-  background: linear-gradient(120deg, rgba(var(--panel-hi-rgb), .93), rgba(var(--panel-lo-rgb), .95) 52%, rgba(var(--panel-hi-rgb), .94));
-  color: var(--ink);
-  box-shadow: 0 0 0 1px rgba(244, 168, 92, .16), 0 14px 44px rgba(var(--shade-rgb), .62), inset 0 1px 0 rgba(255, 228, 184, .18);
-  backdrop-filter: blur(14px);
-  transition: box-shadow .32s, border-color .32s;
-  animation: arrive .65s var(--ease) .4s backwards;
-  z-index: 30;
-}
-.story:focus-within { border-color: var(--amber); box-shadow: 0 0 0 3px rgba(244, 168, 92, .28), 0 16px 46px rgba(var(--shade-rgb), .7); }
-.story input { min-width: 0; flex: 1; padding: 0 22px; outline: none; height: 44px; font-size: clamp(17px, 1.25vw, 21px); color: var(--ink); }
-.story input::placeholder { color: #e0c394; font: 600 1.08em var(--serif); letter-spacing: .1em; opacity: 1; }
-.story input:placeholder-shown:not(:focus) { text-align: center; padding-right: 12%; }
+.ornament {height:1px;position:relative;display:block;}
+.ornament::after{position:absolute;top:-2.5px;right:0;width:6px;height:6px;transform:rotate(45deg);background:currentColor;content:"";}
 .story .popover { left: -8px; right: auto; top: calc(100% + 17px); }
-.choose-mode { gap: 11px; font-weight: 600; padding: 0 21px 0 15px; height: 38px; border-right: 1px solid rgba(220, 180, 122, .3); color: var(--gold-bright); border-radius: var(--r-pill) 0 0 var(--r-pill); transition: color .22s, background .22s; }
-.choose-mode .icon:first-child { width: 22px; height: 22px; color: var(--amber); }
-.choose-mode:hover { color: var(--amber); background: rgba(244, 168, 92, .08); }
-.begin {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  flex: none;
-  color: #fff4e2;
-  background: linear-gradient(145deg, var(--ember-soft), var(--ember) 46%, var(--grad-c));
-  box-shadow: inset 0 1px 0 rgba(255, 226, 190, .45), 0 4px 18px rgba(214, 80, 30, .5);
-  transition: transform .25s, filter .25s;
-}
 .begin .icon { width: 26px; height: 26px; transition: transform .3s var(--ease); }
 .begin:hover { filter: brightness(1.08); }
 .begin:hover .icon { transform: translateX(3px); }
-.see-art { position: absolute; right: var(--gutter); top: 17px; display: flex; align-items: center; gap: 8px; padding: 8px 16px; color: #ffefd2; background: rgba(var(--bg-rgb), .62); border: 1px solid rgba(244, 221, 176, .55); border-radius: var(--r-pill); backdrop-filter: blur(12px); font-weight: 500; font-size: 14px; transition: background .3s, border-color .3s; z-index: 3; }
-.see-art:hover { background: rgba(var(--panel-hi-rgb), .9); border-color: var(--amber); }
-.see-art .icon { width: 16px; height: 16px; }
-/* The clean scenery and each transparent sprite occupy separate layers. */
-.festival-plane {
-  position:absolute;left:0;top:0;width:1672px;height:941px;
-  transform-origin:0 0;overflow:hidden;isolation:isolate;pointer-events:none;
-}
-.festival-plane[hidden] {display:none!important;}
-.festival-plate {position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block;}
-.festival-object,.festival-street-light,.festival-water-light {position:absolute;pointer-events:none;}
-.festival-object {transform-origin:50% 0%;animation-duration:var(--period);animation-delay:var(--delay);animation-iteration-count:infinite;animation-timing-function:ease-in-out;}
-.festival-sprite {position:relative;display:block;width:100%;height:100%;object-fit:contain;}
-.festival-sway {animation-name:festival-sway;}
-.festival-float {animation-name:festival-float;transform-origin:50% 70%;}
-.festival-swim {animation-name:festival-swim;transform-origin:50% 50%;}
-.festival-kite {animation-name:festival-kite;}
-.festival-kite-string {position:absolute;height:.9px;transform-origin:0 50%;background:rgba(125,75,30,.58);}
-.festival-object[data-motion-object="sky-lantern"] .festival-sprite {filter:drop-shadow(0 0 7px #ffb35b80);}
-.festival-street-light {
-  background:radial-gradient(ellipse,rgba(255,230,154,.80) 0%,rgba(255,163,59,.38) 35%,rgba(255,112,22,0) 70%);
-  mix-blend-mode:screen;animation:festival-flicker var(--period) ease-in-out var(--delay) infinite;
-}
-.festival-water-light {
-  border-radius:50%;background:radial-gradient(ellipse,rgba(255,218,141,.75),transparent 70%);
-  mix-blend-mode:screen;animation:festival-ripple var(--period) ease-in-out var(--delay) infinite;
-}
-.festival-plane[data-theme="jade"] .festival-water-light {background:radial-gradient(ellipse,rgba(198,238,212,.8),transparent 70%);}
-.festival-plane[data-theme="daylight"] .festival-water-light {background:radial-gradient(ellipse,rgba(255,247,214,.97),transparent 70%);}
-.festival-plane.is-paused * {animation-play-state:paused!important;}
-@keyframes festival-sway {
-  0%,100% {transform:rotate(calc(-1 * var(--angle)));}
-  27% {transform:rotate(calc(.65 * var(--angle)));}
-  57% {transform:rotate(var(--angle));}
-  80% {transform:rotate(calc(-.28 * var(--angle)));}
-}
-@keyframes festival-float {
-  0%,100% {transform:translate(0,6px) rotate(calc(-.7 * var(--angle)));}
-  47% {transform:translate(var(--drift),-12px) rotate(var(--angle));}
-  76% {transform:translate(calc(-.4 * var(--drift)),-3px) rotate(0deg);}
-}
-@keyframes festival-kite {
-  0%,100% {transform:rotate(calc(-1 * var(--angle)));}
-  38% {transform:rotate(var(--angle));}
-  72% {transform:rotate(calc(-.25 * var(--angle)));}
-}
-@keyframes festival-swim {
-  0%,100% {transform:translate(-9px,5px) rotate(calc(-.7 * var(--angle)));}
-  48% {transform:translate(var(--drift),-5px) rotate(var(--angle));}
-  75% {transform:translate(2px,0) rotate(0deg);}
-}
-@keyframes festival-flicker {
-  0%,100% {opacity:calc(.15 * var(--glow));}
-  21% {opacity:var(--glow);}
-  39% {opacity:calc(.47 * var(--glow));}
-  65% {opacity:calc(.79 * var(--glow));}
-  83% {opacity:calc(.23 * var(--glow));}
-}
-@keyframes festival-ripple {
-  0%,100% {opacity:.04;transform:translateX(-6px) scaleX(.72);}
-  43% {opacity:.21;transform:translateX(8px) scaleX(1.15);}
-  70% {opacity:.10;transform:translateX(1px) scaleX(.89);}
-}
-@media(prefers-reduced-motion:reduce) {.festival-plane {display:none!important;}}
-html[data-motion="reduced"] .festival-plane {display:none!important;}
-.lantern-light { position: absolute; inset: 0; pointer-events: none; z-index: 1; mix-blend-mode: screen; background: radial-gradient(ellipse at 16% 20%, rgba(251, 160, 58, .1), transparent 18%), radial-gradient(ellipse at 86% 24%, rgba(251, 202, 91, .1), transparent 19%); }
-.has-festival-motion .lantern-light { display: none; }
-.brocade-glimmer { position: absolute; inset: 0; pointer-events: none; z-index: 2; opacity: .24; background: repeating-linear-gradient(45deg, rgba(239, 213, 156, .08) 0 1px, transparent 1px 8px), repeating-linear-gradient(-45deg, rgba(239, 213, 156, .09) 0 1px, transparent 1px 8px); mask-image: linear-gradient(to bottom, #000, transparent 19%, transparent 65%, #000); }
-.landing .motes { z-index: 3; pointer-events: none; }
-
-/* 首页底部流派轮播 */
-.landing .traditions {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: auto;
-  padding: 20px var(--gutter) 28px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  z-index: 5;
-  color: #fff2d7;
-  background: linear-gradient(0deg, rgba(var(--shade-rgb), .9), rgba(var(--shade-rgb), .5) 62%, transparent);
-  border-bottom: 1px solid rgba(199, 174, 107, .35);
-}
 .shelf-title, .shelf-title h2, .shelf-title a { display: flex; align-items: center; }
 .shelf-title { gap: 22px; justify-content: space-between; }
 .shelf-title h2 { gap: 12px; font: 750 clamp(24px, 1.9vw, 35px)/1.4 var(--serif); letter-spacing: .06em; color: var(--ink); }
@@ -494,27 +345,10 @@ html[data-motion="reduced"] .festival-plane {display:none!important;}
 .shelf-title a:hover, .back:hover { color: var(--amber); }
 .shelf-title a .icon { transition: transform .25s; }
 .shelf-title a:hover .icon { transform: translateX(4px); }
-.landing .shelf-title h2 { font-size: clamp(24px, 2vw, 35px); text-shadow: 0 2px 10px rgba(var(--shade-rgb), .9); color: #fff1d6; }
-.landing .shelf-title a { font-weight: 600; color: #ffe6b8; }
-.landing .shelf-title .ornament { background: linear-gradient(90deg, #e0b97b, rgba(224, 185, 123, .08)); color: #dfb877; }
 .carousel-shell { position: relative; min-width: 0; }
 .carousel-window { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); }
 .carousel-track { display: flex; width: max-content; animation: print-marquee 38s linear infinite; will-change: transform; }
 .carousel-shell:hover .carousel-track, .carousel-shell:focus-within .carousel-track, .carousel-shell.is-paused .carousel-track { animation-play-state: paused; }
-.carousel-group { display: flex; gap: 18px; padding-right: 18px; }
-.carousel-group .school-card { width: clamp(177px, 14.5vw, 245px); height: clamp(116px, 15.8vh, 173px); aspect-ratio: auto; border: 1px solid rgba(234, 197, 141, .6); border-radius: 15px; background: var(--navy-800); box-shadow: 0 10px 26px rgba(var(--shade-rgb), .55); transition: transform .3s, box-shadow .3s; }
-.carousel-group .school-card img { object-position: center var(--focus); }
-.carousel-group .card-name { font-size: clamp(17px, 1.4vw, 23px); text-shadow: 0 2px 8px rgba(var(--shade-rgb), .95); }
-.carousel-group .school-card::before { background: linear-gradient(180deg, transparent 34%, rgba(var(--shade-rgb), .35) 55%, rgba(var(--shade-rgb), .92) 100%); }
-.carousel-group .school-card::after { opacity: .7; border-color: rgba(244, 218, 176, .55); inset: 5px; border-radius: 10px; }
-.carousel-group .school-card:hover { transform: translateY(-3px); box-shadow: 0 0 0 2px rgba(244, 168, 92, .8), 0 12px 30px rgba(0, 0, 0, .55); }
-.carousel-arrow, .carousel-toggle { display: grid; place-items: center; flex: none; color: #ffe9bd; background: rgba(var(--panel-hi-rgb), .8); border: 1px solid rgba(221, 197, 136, .7); box-shadow: 0 2px 14px rgba(var(--shade-rgb), .5), inset 0 0 12px rgba(118, 167, 155, .18); backdrop-filter: blur(10px); border-radius: 50%; height: 38px; width: 38px; transition: background .25s, border-color .25s; }
-.carousel-arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 6; }
-.carousel-arrow.previous { left: -17px; }
-.carousel-arrow.next { right: -17px; }
-.carousel-toggle:hover, .carousel-arrow:hover { background: linear-gradient(145deg, var(--ember-soft), var(--grad-a)); border-color: var(--amber); }
-.landing .topbar { background: linear-gradient(180deg, var(--navy-850) 0%, var(--navy-950) 100%); box-shadow: inset 0 -1px 0 rgba(220, 180, 122, .42), 0 8px 30px rgba(var(--shade-rgb), .45); }
-.landing .footer { background: linear-gradient(180deg, var(--navy-900), var(--navy-950)); }
 @keyframes print-marquee { to { transform: translateX(-50%); } }
 
 /* 学校图卡（首页 + 图库 + 作品集共用） */
@@ -718,7 +552,8 @@ html:has(dialog[open]) { overflow: hidden; }
 #viewer { background: linear-gradient(165deg, var(--navy-700), var(--navy-900) 70%); border: 1px solid var(--line-strong); border-radius: 22px; padding: 0; color: var(--ink); width: min(90vw, 65vh, 720px); box-shadow: 0 30px 80px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 226, 178, .14); overflow: hidden; }
 #viewer[open] { animation: unfold .35s var(--ease); }
 #viewer::backdrop { background: rgba(var(--shade-rgb), .82); backdrop-filter: blur(9px); }
-#viewer.panorama { width: min(94vw, 1580px); }
+/* 赏画大图接近 1.6:1，宽度随 70svh 高度上限等比收紧，避免图两侧留出大片底色 */
+#viewer.panorama { width: min(94vw, calc(70svh * 1585 / 992), 1580px); }
 #viewer figure img { max-height: 70svh; object-fit: contain; background: var(--navy-950); }
 #viewer figcaption { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 24px; border-top: 1px solid var(--line); }
 #viewer h2 { font: 700 23px/1.5 var(--serif); color: #fbf0db; }
@@ -728,6 +563,11 @@ html:has(dialog[open]) { overflow: hidden; }
 #viewer .about-body { padding: 22px 26px 6px; display: grid; gap: 12px; }
 #viewer .about-body p { font-size: 15px; line-height: 1.9; color: #e2d0b4; }
 #viewer .about-body strong { color: var(--gold-bright); }
+/* 矮视口（横屏手机）：放宽 dialog 的 UA 高度上限，避免图注底部署名被裁掉；内容过高时在图注区内滚动 */
+@media (max-height: 520px) {
+  #viewer { max-height: calc(100dvh - 16px); }
+  #viewer figure { max-height: calc(100dvh - 18px); overflow-y: auto; }
+}
 .dismiss { top: 12px; right: 12px; z-index: 2; }
 
 /* 动效与纸张转场 */
@@ -790,7 +630,6 @@ html[data-route-motion] .landing .story {animation:none;}
   .schools.large { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .schools { gap: 10px; }
   .card-name { font-size: 15px; letter-spacing: 0; }
-  .inscription { width: min(59vw, calc(var(--hero) * 1.12)); }
   .nav { gap: 30px; }
 }
 @media (max-width: 940px) and (min-width: 851px) {
@@ -798,9 +637,6 @@ html[data-route-motion] .landing .story {animation:none;}
   .profile { display: none; }
 }
 @media (max-width: 850px) {
-  .landing .hero { height: max(620px, calc(100svh - var(--head) - var(--foot))); }
-  .inscription { width: 75vw; top: 27%; }
-  .story { width: min(86vw, 685px); }
   .schools { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
   .school-card { aspect-ratio: 1.85; }
   .card-name { font-size: 18px; }
@@ -809,7 +645,6 @@ html[data-route-motion] .landing .story {animation:none;}
   .selected-print { grid-column: 1 / -1; gap: 14px; }
   .selected-print img { width: 74px; }
   .selected-print h2 { font-size: 21px; margin: 0; }
-  .landing .traditions { padding-bottom: 32px; }
 }
 @media (max-width: 720px) {
   :root { --gutter: 20px; --head: 62px; }
@@ -819,21 +654,9 @@ html[data-route-motion] .landing .story {animation:none;}
   .brand strong { font-size: 21px; }
   .nav { font-size: 14px; gap: 16px; }
   .nav a:first-child, .nav-actions { display: none; }
-  .inscription { width: 77vw; }
-  .inscription p { font-size: 14px; letter-spacing: .26em; gap: 10px; }
-  .title-stamp { font-size: 11px; bottom: 18%; }
-  .story { width: calc(100% - 2 * var(--gutter)); padding: 6px 7px; min-height: 60px; }
-  .story input { font-size: 16px; padding: 0 10px; }
-  .story input:placeholder-shown:not(:focus) { text-align: left; padding: 0 9px; }
-  .story input::placeholder { font-size: 15px; letter-spacing: 0; }
-  .choose-mode { font-size: 14px; gap: 6px; padding-inline: 9px 12px; }
-  .choose-mode .icon:first-child { display: none; }
-  .begin { height: 44px; width: 44px; }
-  .see-art { font-size: 12px; top: 12px; }
   .shelf-title { gap: 13px; }
   .shelf-title h2 { font-size: 22px; gap: 7px; }
   .shelf-title a, .shelf-title small { font-size: 13px; }
-  .traditions { padding-block: 20px 24px; gap: 14px; }
   .schools, .album-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .school-card { aspect-ratio: 1.54; }
   .card-name { font-size: 16px; }
@@ -876,35 +699,21 @@ html[data-route-motion] .landing .story {animation:none;}
   #viewer p { font-size: 13px; }
   #viewer .red-link { padding: 8px 11px; font-size: 14px; gap: 7px; }
   .dismiss { width: 33px; height: 33px; top: 7px; right: 7px; }
-  .landing .traditions .shelf-title { gap: 8px; }
-  .landing .traditions .shelf-title h2 { font-size: 19px; }
-  .landing .traditions .shelf-title a { font-size: 12px; }
-  .carousel-toggle { width: 32px; height: 32px; }
   .carousel-group .school-card { width: 160px; height: 116px; }
   .carousel-arrow.previous { left: -8px; }
   .carousel-arrow.next { right: -8px; }
-  .carousel-arrow { width: 32px; height: 32px; }
 }
 @media (max-width: 480px) {
   :root { --gutter: 15px; }
-  .landing .hero { min-height: 620px; height: calc(100svh - var(--head) - var(--foot)); }
-  .inscription { top: 23%; width: 81vw; }
-  .landing .inscription { width: 84vw; top: 27%; }
-  .landing .story { top: 48%; }
-  .inscription p { font-size: 13px; }
-  .scene::after { background: linear-gradient(180deg, rgba(var(--shade-rgb), .36), rgba(var(--shade-rgb), .28) 22%, transparent 55%); }
   .proofs .caption h3 { font-size: 14px; }
   .proofs .caption small { font-size: 11px; }
   .proofs .print .enlarge { bottom: 57px; }
-  .story .popup { position: static; }
   .story .popover { left: 0; right: 0; top: calc(100% + 12px); width: auto; min-width: 0; max-width: none; }
   .story .popover small { white-space: normal; }
   .popover :is(a, button) { padding-inline: 11px; gap: 8px; }
   .footer { flex-direction: column; gap: 0; padding-bottom: 2px; }
 }
 @media (max-width: 365px) {
-  .story input::placeholder { font-size: 13px; }
-  .choose-mode { padding-inline: 5px; font-size: 13px; }
   .story .popover small { font-size: 12px; }
   .proofs .shelf-title { gap: 5px; }
   .proofs .shelf-title h2 { font-size: 18px; }
@@ -917,7 +726,6 @@ html[data-route-motion] .landing .story {animation:none;}
   .landing .carousel-window { overflow-x: auto; mask-image: none; }
   .landing .carousel-track { animation: none !important; transform: none !important; }
   .carousel-group[aria-hidden="true"] { display: none; }
-  .carousel-toggle { display: none; }
 }
 
 /* ===================== 个人头像 · 设置与偏好 ===================== */
@@ -932,7 +740,24 @@ button.profile { display: block; padding: 0; background: var(--navy-800); }
 .account-head b { display: block; font-size: 14.5px; font-weight: 650; color: var(--gold-bright); }
 .account-head small { display: block; margin-top: 2px; font-size: 11.5px; color: var(--soft); }
 .account-label { margin: 4px 4px 8px; font-size: 11.5px; font-weight: 650; letter-spacing: .16em; color: var(--soft); }
-.account-panel .style-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.theme-beads { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.account-panel .theme-beads button {
+  display: flex; flex-direction: column; align-items: center; gap: 9px;
+  padding: 11px 0 8px; font-size: 13px; line-height: 1.45; color: var(--ink);
+}
+.theme-beads button::before {
+  content: ""; width: 23px; height: 23px; border-radius: 50%;
+  background: radial-gradient(circle at 31% 23%, #fff9, transparent 38%), var(--glaze);
+  box-shadow: inset 0 0 0 1px #f3db9970, inset -3px -4px 6px #22080046, 0 2px 4px #23110126;
+  transition: transform .24s var(--ease);
+}
+.theme-beads button:hover::before { transform: translateY(-2px); }
+.account-panel .theme-beads [aria-pressed="true"] { color: var(--gold-bright); font-weight: 650; }
+.theme-beads [aria-pressed="true"]::before { outline: 1.5px solid var(--amber); outline-offset: 3px; }
+.theme-beads [data-style-option="gold"] { --glaze: #e1a044; }
+.theme-beads [data-style-option="daylight"] { --glaze: #fff0cf; }
+.theme-beads [data-style-option="vermilion"] { --glaze: #d3351c; }
+.theme-beads [data-style-option="jade"] { --glaze: #50a78a; }
 .style-option { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 9px 9px 10px; border-radius: 14px; border: 1px solid var(--line); background: rgba(var(--panel-lo-rgb), .72); color: var(--ink); text-align: left; cursor: pointer; transition: border-color .2s, background .2s, transform .2s; }
 .style-option:hover { border-color: var(--amber); background: rgba(var(--panel-hi-rgb), .96); }
 .style-option:active { transform: scale(.985); }
@@ -1005,7 +830,6 @@ button.prefs-done:hover { filter: brightness(1.06); }
   .style-option { padding: 9px 8px 10px; }
   .account-popup { position: static; }
   .account-panel { position: fixed; left: 12px; right: 12px; top: 76px; width: auto; max-height: calc(100svh - 96px); overflow-y: auto; }
-  .account-panel .style-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 }
 
 /* ===================== 减少动态效果偏好 ===================== */
@@ -1054,23 +878,6 @@ html[data-style="daylight"] .brand span { color: #7a5322; }
 html[data-style="daylight"] .nav a { color: #644d38; }
 html[data-style="daylight"] .nav a[aria-current], html[data-style="daylight"] .nav a:hover, html[data-style="daylight"] .open-studio:hover { color: #7a5322; }
 html[data-style="daylight"] .open-studio { color: #7a5322; }
-html[data-style="daylight"] .hero { color: #7a5322; }
-html[data-style="daylight"] .inscription { color: #7a5322; }
-html[data-style="daylight"] .title-stamp { border: 1px solid rgba(116, 84, 48, 0.3); }
-html[data-style="daylight"] .inscription p { color: #7a5322; }
-html[data-style="daylight"] .inscription i { background: linear-gradient(90deg, transparent, #f3e6cf); }
-html[data-style="daylight"] .story { border: 1px solid rgba(116, 84, 48, 0.55); }
-html[data-style="daylight"] .story input::placeholder { color: #644d38; }
-html[data-style="daylight"] .choose-mode { border-right: 1px solid rgba(116, 84, 48, 0.3); }
-html[data-style="daylight"] .begin { color: #7a5322; }
-html[data-style="daylight"] .see-art { color: #7a5322; border: 1px solid rgba(116, 84, 48, 0.55); }
-html[data-style="daylight"] .landing .traditions { color: #7a5322; border-bottom: 1px solid rgba(116, 84, 48, 0.35); }
-html[data-style="daylight"] .landing .shelf-title h2 { color: #7a5322; }
-html[data-style="daylight"] .landing .shelf-title a { color: #7a5322; }
-html[data-style="daylight"] .landing .shelf-title .ornament { color: #7a5322; }
-html[data-style="daylight"] .carousel-group .school-card { border: 1px solid rgba(116, 84, 48, 0.55); }
-html[data-style="daylight"] .carousel-group .school-card::after { border-color: rgba(116, 84, 48, 0.55); }
-html[data-style="daylight"] .carousel-arrow, html[data-style="daylight"] .carousel-toggle { color: #7a5322; border: 1px solid rgba(116, 84, 48, 0.55); }
 html[data-style="daylight"] .school-card { color: #7a5322; }
 html[data-style="daylight"] .school-card::after { border: 1px solid rgba(116, 84, 48, 0.55); }
 html[data-style="daylight"] .page-title h1 { color: #7a5322; }
@@ -1086,16 +893,11 @@ html[data-style="daylight"] .launch:first-of-type:hover { border-color: rgba(116
 html[data-style="daylight"] .red-link { color: #7a5322; }
 html[data-style="daylight"] #viewer h2 { color: #7a5322; }
 html[data-style="daylight"] #viewer .about-body p { color: #644d38; }
+html[data-style="daylight"] #viewer .dismiss { color: #ffe9c7; }
 
 /* ===================== 白昼主题 · 人工精修（放在自动映射之后） ===================== */
-html[data-style="daylight"] .scene-art { opacity:1; object-position:50% 42%; }
 
 html[data-style="daylight"] .card-name, html[data-style="daylight"] .card-hint { color: #fff7e8; }
-html[data-style="daylight"] .story { background: rgba(255, 251, 244, .94); border-color: rgba(110, 76, 40, .35); box-shadow: 0 14px 40px rgba(64, 40, 16, .22), inset 0 1px 0 #fff; }
-html[data-style="daylight"] .story input { color: #2b1c12; }
-html[data-style="daylight"] .story input::placeholder { color: #7a6046; }
-html[data-style="daylight"] .story .choose-mode { color: #4a2f16; }
-html[data-style="daylight"] .story .submit-idea { background: linear-gradient(140deg, #b8481c, #9a3814 55%, #7c2a0f); color: #fff8ec; }
 html[data-style="daylight"] .story .popover { background: #fffaf1; border-color: rgba(110, 76, 40, .3); }
 html[data-style="daylight"] .story .popover button, html[data-style="daylight"] .story .popover small { color: #2b1c12; }
 html[data-style="daylight"] .story .popover small { color: #644d39; }
@@ -1105,61 +907,11 @@ html[data-style="daylight"] .site-foot, html[data-style="daylight"] .footer { co
    白昼主题精修 · 首页（覆写自动映射；墨色题签 + 浅色叠字）
    ============================================================ */
 html[data-style="daylight"] { --jade: #2f6a52; }
-html[data-style="daylight"] .inscription {
-  top: 24%;
-  width: min(47vw, 690px);
-  padding: 14px 26px 16px;
-  background: #080605;
-  border-radius: 28px;
-  box-shadow: 0 22px 54px rgba(40, 24, 10, .32), inset 0 0 0 1px rgba(255, 220, 160, .28), inset 0 1px 0 rgba(255, 235, 200, .14);
-}
-
-html[data-style="daylight"] .inscription p { color: #ffe6b6; text-shadow: 0 1px 4px rgba(0, 0, 0, .5); }
-html[data-style="daylight"] .inscription i { background: linear-gradient(90deg, transparent, #ffe9bf); }
-html[data-style="daylight"] .inscription .title-stamp { background: #a6290d; border-color: #ffcf88; color: #fff3df; }
-html[data-style="daylight"] .scene::after { background: linear-gradient(180deg, rgba(18, 12, 8, .12) 0%, rgba(18, 12, 8, 0) 28%, rgba(18, 12, 8, .10) 56%, rgba(18, 12, 8, .60) 100%); }
-html[data-style="daylight"] .landing .shelf-title h2 { color: #fff3dc; text-shadow: 0 2px 12px rgba(20, 12, 6, .85); }
-html[data-style="daylight"] .landing .shelf-title a { color: #ffe9c0; text-shadow: 0 1px 8px rgba(20, 12, 6, .7); }
-html[data-style="daylight"] .landing .shelf-title .ornament { background: linear-gradient(90deg, #f0cf98, rgba(224, 185, 123, .08)); color: #f0cf98; }
-html[data-style="daylight"] .landing .carousel-toggle { color: #fff1d6; }
-html[data-style="daylight"] .landing .motes { opacity: .35; }
-
-/* 白昼主题热修 2 */
-
-html[data-style="daylight"] .scene::after { background: linear-gradient(180deg, rgba(18, 12, 8, .10) 0%, rgba(18, 12, 8, 0) 26%, rgba(18, 12, 8, .30) 52%, rgba(18, 12, 8, .66) 100%); }
-
 /* 深色主题：浅纸上的选中导航与脚注可读性 */
 html:not([data-style="daylight"]) .schools-nav a[aria-current] { color: #7a3f12; }
 html:not([data-style="daylight"]) .wk:not(.wk-dual) .wk-chat-foot-note { color: #b3a08a; }
 html:not([data-style="daylight"]) .wk-dual .wk-chat-foot-note { color: #c8b498; }
 
-/* ══════════════════════════════════════════════════════════════
-   白昼主题 · 透明底书法标题 & 宣纸色光雾（本轮增补）
-   —— 透明底书法共用同一张干净的笔迹图，白昼用滤镜转为墨色；不再使用深色题签。
-   亮色直接花在白天街景上会干扰阅读：用柔和的宣纸色径向光雾压淡标题背后的街市细节，
-   墨色书法、副标题、朱砂印在雾心与纸底上保持清晰对比，没有任何硬边色块。
-   ══════════════════════════════════════════════════════════════ */
-html[data-style="daylight"] .title-lettering {
-  margin-block:0;
-  filter:brightness(.22) sepia(.7) saturate(1.3) contrast(1.04);
-  opacity:.95;
-}
-html[data-style="daylight"] .inscription {
-  top: 25%; width: min(56vw, 820px);
-  padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none;
-  color: #5c3a1e;
-}
-html[data-style="daylight"] .inscription p { color: #5c3a1e; text-shadow: none; letter-spacing: .34em; }
-html[data-style="daylight"] .inscription i { background: linear-gradient(90deg, transparent, #8a6234); color: #8a6234; }
-html[data-style="daylight"] .inscription .title-stamp {
-  background: #9e2c12; border-color: #f2cf9c; color: #fff5e6; text-shadow: none;
-  box-shadow: 0 4px 10px rgba(60, 28, 10, .26);
-}
-html[data-style="daylight"] .scene::after {
-  background:
-    radial-gradient(58% 50% at 50% 27%, rgba(252, 247, 238, .90) 0%, rgba(252, 247, 238, .68) 40%, rgba(252, 247, 238, 0) 76%),
-    linear-gradient(180deg, rgba(18, 12, 8, .04) 0%, rgba(18, 12, 8, 0) 26%, rgba(18, 12, 8, .30) 52%, rgba(18, 12, 8, .64) 100%);
-}
 
 /* ============================================================
    历史工程（#works）· 本机档案页
@@ -2041,23 +1793,6 @@ html[data-style="daylight"] .work-btn.work-go:hover { filter: brightness(1.07); 
   .refs-toast { bottom: 18px; padding: 10px 16px; border-radius: 16px; font-size: 13px; }
 }
 
-/* Seasonal details stay subordinate to the actual artwork. */
-.landing .scene-art {opacity:1;}
-html[data-style="daylight"] .lantern-light {display:none;}
-html[data-style="daylight"] .motes {opacity:.62;}
-html[data-style="daylight"] .motes i {
-  width:5px; height:3px; border-radius:80% 15% 75% 25%;
-  background:#f6b1a6; box-shadow:none; animation:spring-petal 13s ease-in-out infinite;
-}
-html[data-style="daylight"] .motes i:nth-child(3n) {width:7px;height:4px;animation-duration:19s;background:#f8d1b6;}
-html[data-style="jade"] .motes i {box-shadow:0 0 8px #b0e0bb,0 0 17px #4a8b65;}
-html[data-style="vermilion"] .motes i {box-shadow:0 0 9px #ffc19b,0 0 17px #e66835;}
-@keyframes spring-petal {
-  0%,100% {opacity:0;transform:translate(-15px,-36px) rotate(5deg);}
-  18% {opacity:.65;}
-  65% {opacity:.48;}
-  98% {opacity:0;transform:translate(66px,108px) rotate(205deg);}
-}
 html[data-motion="reduced"] .landing .carousel-window {overflow-x:auto;mask-image:none;}
 html[data-motion="reduced"] .carousel-track {animation:none!important;transform:none!important;}
 html[data-motion="reduced"] .carousel-group[aria-hidden="true"],html[data-motion="reduced"] .carousel-toggle {display:none;}
@@ -2215,8 +1950,6 @@ html[data-style="daylight"] .mode-box { border: 0; }
 @media (min-width: 1440px) {
   .selection { align-items: stretch; }
 }
-html[data-style="daylight"] .landing .carousel-toggle { color: #7a5322; }
-html[data-style="daylight"] .landing .carousel-arrow:hover, html[data-style="daylight"] .landing .carousel-toggle:hover { background: linear-gradient(145deg, #b54719, #8f3410); color: #fff8ec; }
 .works-primary { border: 0; background: var(--float-cta); box-shadow: var(--float-cta-raise); transition: transform .25s var(--ease), box-shadow .25s var(--ease), background .25s var(--ease), filter .2s; }
 .works-primary:hover { border: 0; background: var(--float-cta-hi); box-shadow: var(--float-cta-raise-hi); transform: translateY(-2px); color: #fff8ec; filter: none; }
 .works-primary:active { transform: translateY(0); box-shadow: var(--float-cta-raise); }

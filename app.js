@@ -73,29 +73,23 @@ function syncPrefsUI() {
   const count = document.querySelector('[data-draft-count]');
   if (count) count.textContent = String(draftCount());
 }
-function sceneArtSrc(style) {
-  if (style === 'daylight') return 'assets/lantern-day.jpg';
-  if (style === 'jade') return 'assets/lantern-jade.jpg';
-  return 'assets/lantern-festival.jpg';
-}
+const HOME_ART = {
+  src: 'assets/home-reunion.jpg',
+  panorama: 'assets/reunion-hall-restored.png',
+  title: '阖家团圆',
+  alt: '喜庆年画中，全家老少围坐在年夜饭桌旁，红灯笼、花窗和吉祥纹样装点着屋内。',
+  width: 1335,
+  height: 429,
+  panoramaWidth: 1585,
+  panoramaHeight: 992
+};
 function applyPrefs(restartMotion) {
   const root = document.documentElement;
   root.dataset.style = prefs.style;
   root.dataset.motion = prefs.motion;
-  const art = app.querySelector('.scene-art');
-  let artChanged = false;
-  if (art) {
-    const src = sceneArtSrc(prefs.style);
-    artChanged = art.getAttribute('src') !== src;
-    if (artChanged) {
-      FestivalMotion.stop();
-      art.setAttribute('src', src);
-    }
-    art.alt = prefs.style === 'daylight' ? '春日江南水乡，风筝、花枝与赶集的人们' : '灯笼映照的江南水乡长街，桥上与岸边游人如织';
-  }
   if (window.Workshop && typeof window.Workshop.applyPrefs === 'function') window.Workshop.applyPrefs();
   if (prefs.motion === 'reduced') FestivalMotion.stop();
-  else if ((restartMotion || artChanged) && routeInfo && routeInfo.page === 'home') {
+  else if (restartMotion && routeInfo && routeInfo.page === 'home') {
     const scene = app.querySelector('.scene');
     if (scene) FestivalMotion.start(scene, prefs.style);
   }
@@ -230,11 +224,18 @@ function modeList(choose) {
 }
 
 function styleOptionsHTML() {
-  return STYLE_OPTIONS.map(option => `<button type="button" class="style-option" data-style-option="${option.id}" data-popup-keep aria-pressed="false" title="${option.name} · ${option.note}">
+  return STYLE_OPTIONS.map(option => `<button type="button" class="style-option" data-style-option="${option.id}" data-popup-keep aria-pressed="${prefs.style === option.id}" title="${option.name} · ${option.note}">
     <span class="style-swatch" aria-hidden="true">${option.marks.map(color => `<i style="background:${color}"></i>`).join('')}</span>
     <b>${option.name}</b><small>${option.note}</small>
     <span class="style-check" aria-hidden="true">${icon('check')}</span>
   </button>`).join('');
+}
+
+function themeBeads() {
+  return `<div class="theme-beads" role="group" aria-labelledby="account-style-label">
+    ${STYLE_OPTIONS.map(({id, name, note}) => `<button type="button" data-style-option="${id}" data-popup-keep
+       aria-pressed="${prefs.style === id}" title="${name} · ${note}">${name}</button>`).join('')}
+  </div>`;
 }
 
 function header(active) {
@@ -259,9 +260,7 @@ function header(active) {
             <div><b>年画访客</b><small>本地体验 · 偏好保存在这台设备</small></div>
           </div>
           <p class="account-label" id="account-style-label">外观风格</p>
-          <div class="style-grid" role="group" aria-labelledby="account-style-label">
-            ${styleOptionsHTML()}
-          </div>
+          ${themeBeads()}
           <div class="account-sep" role="presentation"></div>
           <button type="button" class="account-item" data-open-prefs data-popup-keep>${icon('sliders')}<span><b>设置与偏好</b><small>字号、动效、本机数据</small></span>${icon('chevron')}</button>
           <a class="account-item" href="#works">${icon('history')}<span><b>历史工程</b><small>找回工程与聊天记录</small></span>${icon('chevron')}</a>
@@ -289,21 +288,37 @@ function schoolCard(school, large = false, lazy = false) {
   </a>`;
 }
 
+// Two hanging pairs frame the calligraphy. Their pivots never move the print.
+function hangingPair(side) {
+  return `<div class="hanging-pair ${side}" aria-hidden="true">
+    <span class="hanging palace"><img src="assets/motion/palace-lantern.png" width="212" height="508" alt=""></span>
+    <span class="hanging fringe"><img src="assets/motion/red-tassel.png" width="145" height="484" alt=""></span>
+  </div>`;
+}
+
 function home() {
   return `<div class="landing">
     ${header('home')}
     <main>
       <section class="hero" aria-label="年画创作入口">
         <div class="scene">
-          <img class="scene-art" src="${sceneArtSrc(prefs.style)}" alt="${prefs.style === 'daylight' ? '春日江南水乡，风筝、花枝与赶集的人们' : '灯笼映照的江南水乡长街，桥上与岸边游人如织'}" fetchpriority="high" decoding="async" width="1600" height="901">
-          <div class="brocade-glimmer" aria-hidden="true"></div><div class="lantern-light" aria-hidden="true"></div>
-          <div class="motes" aria-hidden="true">${Array.from({length: 12}, (_, n) =>
-            `<i style="left:${(n * 57 + 9) % 100}%;bottom:${(n * 23 + 11) % 75}%;animation-delay:-${n * 1.7}s"></i>`).join('')}</div>
+          <div class="reunion">
+            <img class="scene-art" src="${HOME_ART.panorama}" alt="${HOME_ART.alt}" fetchpriority="high" decoding="async" width="${HOME_ART.panoramaWidth}" height="${HOME_ART.panoramaHeight}">
+          </div>
+          ${hangingPair('west')}${hangingPair('east')}
         </div>
-        <div class="inscription">
-          <h1><span class="visually-hidden">让年画重回生活</span><span class="title-lettering" aria-hidden="true"><img src="assets/lettering-transparent.png" width="2172" height="724" alt=""></span><span class="title-sparks" aria-hidden="true">${Array.from({length: 10}, (_, n) => `<i style="--x:${7 + n * 9.6}%;--y:${30 + (n * 17 % 44)}%;--delay:-${(n * 1.7).toFixed(1)}s;--duration:${5 + n % 4}s"></i>`).join('')}</span><span class="title-stamp" aria-hidden="true">画年</span></h1>
-          <p><i></i>中国年画 AI 创作工坊<i></i></p>
+        <div class="hero-heading">
+          <div class="inscription">
+            <h1>
+              <span class="visually-hidden">让年画重回生活</span>
+              <span class="title-lettering" aria-hidden="true"><img src="assets/lettering-transparent.png" width="2172" height="724" alt=""></span>
+              <span class="title-sparks" aria-hidden="true">${Array.from({length: 16}, (_, n) => `<i style="--x:${3 + n * 6.4}%;--y:${15 + (n * 17 % 80)}%;--delay:-${(n * 1.7).toFixed(1)}s;--duration:${5 + n % 4}s"></i>`).join('')}</span>
+              <span class="title-stamp" aria-hidden="true">画年</span>
+            </h1>
+            <p><i></i>中国年画 AI 创作工坊<i></i></p>
+          </div>
         </div>
+        <div class="hero-actions">
         <form class="story" aria-label="开始创作">
           <div class="popup">
             <button type="button" class="choose-mode" data-popup aria-expanded="false">
@@ -312,15 +327,16 @@ function home() {
             <div class="popover" hidden>${modeList(true)}</div>
           </div>
           <input name="story" aria-label="故事或祝福" placeholder="写下你的故事或祝福…" autocomplete="off" maxlength="500">
-          <button type="submit" class="begin" title="开始创作" aria-label="开始创作">${icon('arrow')}</button>
+          <button type="submit" class="begin" title="开始创作" aria-label="开始创作"><span>开始创作</span>${icon('arrow')}</button>
         </form>
-        <button class="see-art" data-view="festival" aria-label="欣赏完整灯市年画">${icon('fit')}<span>赏画</span></button>
+        <button type="button" class="see-art" data-view="festival" aria-label="欣赏完整团圆年画">${icon('fit')}<span>赏画</span></button>
+        </div>
       <section class="traditions" aria-labelledby="school-title">
         <div class="shelf-title">
           <h2 id="school-title">${icon('flower')}年画流派</h2>
+          <button class="carousel-toggle" data-carousel-pause aria-label="暂停流派轮播" aria-pressed="false">${icon('pause')}</button>
           <span class="ornament"></span>
           <a href="#library">浏览图样库 ${icon('arrow')}</a>
-          <button class="carousel-toggle" data-carousel-pause aria-label="暂停流派轮播" aria-pressed="false">Ⅱ</button>
         </div>
         <div class="carousel-shell">
           <button class="carousel-arrow previous" data-carousel-step="-1" aria-label="上一幅">${icon('back')}</button>
@@ -506,10 +522,10 @@ function album(savedOnly) {
 
 function showViewer(key) {
   const info = byKey(key);
-  const material = info?.material || (key === 'festival' ? {title: prefs.style === 'daylight' ? '春日水乡' : '灯火迎春', src: sceneArtSrc(prefs.style), credit: 'AI 创作示意'} : {title: '阖家团圆', src: 'assets/reunion.png', credit: '团队提供插画'});
+  const material = info?.material || (key === 'festival' ? {title: HOME_ART.title, src: HOME_ART.panorama, alt: HOME_ART.alt, credit: '团队提供原画 · AI 扩图'} : {title: '阖家团圆', src: 'assets/reunion.png', credit: '团队提供插画'});
   viewer.className = ['reunion', 'festival'].includes(key) ? 'panorama' : 'single';
   viewer.innerHTML = `<figure>
-    <img src="${material.src}" alt="${material.title}">
+    <img src="${material.src}" alt="${material.alt || material.title}">
     <figcaption><div><h2 id="viewer-title">${material.title}</h2><p>${info ? info.school.name + ' · ' : ''}${material.credit}</p></div>
       ${info ? `<a class="red-link" data-dismiss href="#library/${key}">选为参考图 ${icon('arrow')}</a>` : ''}
     </figcaption>
@@ -522,7 +538,7 @@ function showAbout() {
   viewer.innerHTML = `<figure><img src="assets/reunion.png" alt="">
     <figcaption><h2 id="viewer-title">画年 · 中国年画 AI 创作工坊</h2>
     <p>从家中的老年画或一句祝福开始，用对话选题、配色，也能在双生画布上和设计师一起推敲构图与画幅。</p>
-    <p>本版为交互原型。团圆插画和流派原图由团队提供，新春灯市、题字与创作示意图由 AI 生成。工作台使用预设图样。</p>
+    <p>本版为交互原型。团圆插画和流派原图由团队提供，首页扩图、题字与创作示意图由 AI 生成。工作台使用预设图样。</p>
     <p>山东工艺美术学院 · 天工开物项目组</p></figcaption></figure>
     <button class="dismiss" aria-label="关闭介绍" data-dismiss>${icon('close')}</button>`;
   viewer.showModal();
@@ -1184,7 +1200,7 @@ document.addEventListener('click', async event => {
     const paused = shell.classList.toggle('is-paused');
     button.setAttribute('aria-pressed', paused);
     button.setAttribute('aria-label', paused ? '播放流派轮播' : '暂停流派轮播');
-    button.textContent = paused ? '▶' : 'Ⅱ';
+    button.innerHTML = icon(paused ? 'play' : 'pause');
   }
   if (action.carouselStep) {
     const window = app.querySelector('.carousel-window');
@@ -1192,11 +1208,12 @@ document.addEventListener('click', async event => {
     const groupWidth = track.firstElementChild.clientWidth;
     const animation = track.getAnimations()[0];
     if (animation && groupWidth) {
-      const duration = animation.effect.getTiming().duration;
+      const { duration, delay } = animation.effect.getTiming();
       const step = groupWidth / schools.length;
-      animation.currentTime = ((animation.currentTime || 0) + Number(action.carouselStep) * duration * step / groupWidth + duration) % duration;
+      const elapsed = Math.max(0, (animation.currentTime || 0) - delay);
+      animation.currentTime = delay + (elapsed + Number(action.carouselStep) * duration * step / groupWidth + duration) % duration;
     } else {
-      window.scrollBy({left: Number(action.carouselStep) * 230, behavior: prefs.motion==='reduced'||reduceMotion.matches?'instant':'smooth'});
+      window.scrollBy({left: Number(action.carouselStep) * groupWidth / schools.length, behavior: prefs.motion==='reduced'||reduceMotion.matches?'instant':'smooth'});
     }
   }
   if (action.styleOption) window.HuaNianPrefs.set({ style: action.styleOption });
@@ -1282,6 +1299,7 @@ window.HuaNianRefs = {
     });
   };
   const stop = () => {
+    if (!active && !frame) return;
     active = false; lastX = null;
     if (frame) { cancelAnimationFrame(frame); frame = 0; }
     clearDock();
